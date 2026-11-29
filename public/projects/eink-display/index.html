@@ -4,11 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>e-ink 디스플레이 2종 제작 플랜 | FULLFISH</title>
-    <meta name="description" content="7.3인치 컬러 e-ink 현관문 디스플레이와 4.26인치 터치 AI 영어 회화 기기를 직접 설계하는 하드웨어 프로젝트의 계획 문서입니다. 부품 선정, 회로, 펌웨어, 앱, 3D 프린팅 케이스까지 담았습니다." />
+    <meta name="description" content="7.3인치 컬러 e-ink 현관문 디스플레이와 4.26인치 터치 영어 공부 기기를 직접 설계하고 만드는 하드웨어 프로젝트입니다. 부품 선정, 회로, 펌웨어, 앱, 3D 프린팅 케이스와 지금까지의 진행 상황을 담았습니다." />
     <link rel="canonical" href="https://full-fish.com/projects/eink-display/" />
     <meta property="og:type" content="article" />
     <meta property="og:title" content="e-ink 디스플레이 2종 제작 플랜 | FULLFISH" />
-    <meta property="og:description" content="현관문 컬러 대시보드와 AI 영어 회화 기기를 직접 설계하는 하드웨어 프로젝트 (계획 단계)" />
+    <meta property="og:description" content="현관문 컬러 대시보드와 터치 영어 공부 기기를 직접 설계하고 만드는 하드웨어 프로젝트 (펌웨어 제작 중)" />
     <meta property="og:url" content="https://full-fish.com/projects/eink-display/" />
     <meta property="og:image" content="https://full-fish.com/projects/eink-display/img/og.jpg" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -44,19 +44,19 @@
               <p class="eyebrow">Hardware Project</p>
               <h1>e-ink 디스플레이 2종<br />제작 플랜</h1>
               <p class="lead">
-                폰이 만든 그림을 블루투스로 받아 띄우는 7.3인치 컬러 e-ink 디스플레이와, 와이파이로 AI에 직접 연결하는
-                4.26인치 터치 영어 공부 기기를 만듭니다. 부품 선정부터 회로, 펌웨어, 앱, 3D 프린팅 케이스까지 직접 설계한
-                계획 문서이고, 완성품은 만든 뒤 따로 정리해 올립니다.
+                폰이 만든 그림을 블루투스로 받아 띄우는 7.3인치 컬러 e-ink 디스플레이와, 와이파이로 VocaTray와 학습 기록을
+                주고받는 4.26인치 터치 영어 공부 기기를 만듭니다(AI 음성 대화는 2차). 부품 선정부터 회로, 펌웨어, 앱, 3D 프린팅
+                케이스까지 직접 설계한 계획 문서에, 만들면서 바뀐 점을 진행 상황으로 덧붙입니다. 완성품은 만든 뒤 따로 정리해 올립니다.
               </p>
               <ul class="doc-meta">
-                <li><span class="tag tag-plan">계획 단계</span></li>
+                <li><span class="tag tag-plan">펌웨어 제작 중</span></li>
                 <li>작성 2026년 10월 21일</li>
-                <li>업데이트 2026년 10월 25일</li>
+                <li>업데이트 2026년 11월 30일</li>
               </ul>
               <ol class="stage" aria-label="진행 단계">
-                <li class="is-current"><b></b><span>계획</span></li>
-                <li><b></b><span>부품 주문</span></li>
-                <li><b></b><span>조립 · 펌웨어</span></li>
+                <li class="is-done"><b></b><span>계획</span></li>
+                <li class="is-done"><b></b><span>부품 주문</span></li>
+                <li class="is-current"><b></b><span>조립 · 펌웨어</span></li>
                 <li><b></b><span>완성</span></li>
               </ol>
             </div>
@@ -69,7 +69,7 @@
         <div class="container toc-bar-inner">
           <button type="button" class="toc-toggle" id="tocToggle" aria-expanded="false" aria-controls="toc">
             <span class="toc-toggle-label">목차</span>
-            <span class="toc-current" id="tocCurrent">한눈에 보기</span>
+            <span class="toc-current" id="tocCurrent">진행 상황</span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
           </button>
         </div>
@@ -78,12 +78,52 @@
       <div class="container doc-layout">
         <aside class="toc" id="toc" aria-label="목차">
           <p class="toc-title">목차</p>
-          <ol class="toc-list"><li class="toc-chapter"><a href="#overview" data-toc="overview">한눈에 보기</a></li><li class="toc-chapter"><a href="#gallery" data-toc="gallery">이미지 모아 보기</a></li><li class="toc-chapter"><a href="#device-a" data-toc="device-a">기기 A · 7.3인치 컬러</a><ol class="toc-sub"><li><a href="#a-parts" data-toc="a-parts">부품</a></li><li><a href="#a-why" data-toc="a-why">왜 이 조합인가</a></li><li><a href="#a-battery" data-toc="a-battery">배터리 고르기</a></li><li><a href="#a-case-1" data-toc="a-case-1">디자인 ① 나무 받침형</a></li><li><a href="#a-case-1-detail" data-toc="a-case-1-detail">디자인 ① 설계 포인트</a></li><li><a href="#a-case-1-print" data-toc="a-case-1-print">디자인 ① 3D 프린팅</a></li><li><a href="#a-case-2" data-toc="a-case-2">디자인 ② 현관문 자석형</a></li><li><a href="#a-case-2-print" data-toc="a-case-2-print">디자인 ② 3D 프린팅</a></li><li><a href="#a-steps" data-toc="a-steps">만드는 법 (8단계)</a></li><li><a href="#a-firmware" data-toc="a-firmware">펌웨어 설계</a></li><li><a href="#a-app" data-toc="a-app">안드로이드 앱 설계</a></li><li><a href="#a-power" data-toc="a-power">전력과 배터리 수명</a></li><li><a href="#a-ideas" data-toc="a-ideas">화면에 띄울 아이디어</a></li><li><a href="#a-risks" data-toc="a-risks">리스크와 해결책</a></li><li><a href="#a-extend" data-toc="a-extend">확장 아이디어</a></li></ol></li><li class="toc-chapter"><a href="#device-b" data-toc="device-b">기기 B · 4.26인치 터치</a><ol class="toc-sub"><li><a href="#b-look" data-toc="b-look">완성품 모습</a></li><li><a href="#b-case-print" data-toc="b-case-print">케이스 3D 프린팅</a></li><li><a href="#b-parts" data-toc="b-parts">부품</a></li><li><a href="#b-why" data-toc="b-why">왜 이 구성인가</a></li><li><a href="#b-screens" data-toc="b-screens">화면 구성</a></li><li><a href="#b-ai" data-toc="b-ai">AI 연결</a></li><li><a href="#b-keys" data-toc="b-keys">API 키 관리</a></li><li><a href="#b-storage" data-toc="b-storage">저장 공간</a></li><li><a href="#b-refresh" data-toc="b-refresh">화면 갱신 요령</a></li><li><a href="#b-sensor" data-toc="b-sensor">온습도 센서</a></li></ol></li><li class="toc-chapter"><a href="#b-wiring" data-toc="b-wiring">기기 B 배선</a></li><li class="toc-chapter"><a href="#soldering" data-toc="soldering">납땜·조립 가이드</a></li><li class="toc-chapter"><a href="#pcb" data-toc="pcb">다음 단계: PCB</a></li><li class="toc-chapter"><a href="#shipping" data-toc="shipping">배송·관세</a></li><li class="toc-chapter"><a href="#buy" data-toc="buy">구매 목록</a></li><li class="toc-chapter"><a href="#references" data-toc="references">참고 자료</a></li></ol>
+          <ol class="toc-list"><li class="toc-chapter"><a href="#status" data-toc="status">진행 상황</a><ol class="toc-sub"><li><a href="#status-a" data-toc="status-a">기기 A에서 바뀐 점</a></li><li><a href="#status-b" data-toc="status-b">기기 B에서 바뀐 점</a></li></ol></li><li class="toc-chapter"><a href="#overview" data-toc="overview">한눈에 보기</a></li><li class="toc-chapter"><a href="#gallery" data-toc="gallery">이미지 모아 보기</a></li><li class="toc-chapter"><a href="#device-a" data-toc="device-a">기기 A · 7.3인치 컬러</a><ol class="toc-sub"><li><a href="#a-parts" data-toc="a-parts">부품</a></li><li><a href="#a-why" data-toc="a-why">왜 이 조합인가</a></li><li><a href="#a-battery" data-toc="a-battery">배터리 고르기</a></li><li><a href="#a-case-1" data-toc="a-case-1">디자인 ① 나무 받침형</a></li><li><a href="#a-case-1-detail" data-toc="a-case-1-detail">디자인 ① 설계 포인트</a></li><li><a href="#a-case-1-print" data-toc="a-case-1-print">디자인 ① 3D 프린팅</a></li><li><a href="#a-case-2" data-toc="a-case-2">디자인 ② 현관문 자석형</a></li><li><a href="#a-case-2-print" data-toc="a-case-2-print">디자인 ② 3D 프린팅</a></li><li><a href="#a-steps" data-toc="a-steps">만드는 법 (8단계)</a></li><li><a href="#a-firmware" data-toc="a-firmware">펌웨어 설계</a></li><li><a href="#a-app" data-toc="a-app">안드로이드 앱 설계</a></li><li><a href="#a-power" data-toc="a-power">전력과 배터리 수명</a></li><li><a href="#a-ideas" data-toc="a-ideas">화면에 띄울 아이디어</a></li><li><a href="#a-risks" data-toc="a-risks">리스크와 해결책</a></li><li><a href="#a-extend" data-toc="a-extend">확장 아이디어</a></li></ol></li><li class="toc-chapter"><a href="#device-b" data-toc="device-b">기기 B · 4.26인치 터치</a><ol class="toc-sub"><li><a href="#b-look" data-toc="b-look">완성품 모습</a></li><li><a href="#b-case-print" data-toc="b-case-print">케이스 3D 프린팅</a></li><li><a href="#b-parts" data-toc="b-parts">부품</a></li><li><a href="#b-why" data-toc="b-why">왜 이 구성인가</a></li><li><a href="#b-screens" data-toc="b-screens">화면 구성</a></li><li><a href="#b-ai" data-toc="b-ai">AI 연결</a></li><li><a href="#b-keys" data-toc="b-keys">API 키 관리</a></li><li><a href="#b-storage" data-toc="b-storage">저장 공간</a></li><li><a href="#b-refresh" data-toc="b-refresh">화면 갱신 요령</a></li><li><a href="#b-sensor" data-toc="b-sensor">온습도 센서</a></li></ol></li><li class="toc-chapter"><a href="#b-wiring" data-toc="b-wiring">기기 B 배선</a></li><li class="toc-chapter"><a href="#soldering" data-toc="soldering">납땜·조립 가이드</a></li><li class="toc-chapter"><a href="#pcb" data-toc="pcb">다음 단계: PCB</a></li><li class="toc-chapter"><a href="#shipping" data-toc="shipping">배송·관세</a></li><li class="toc-chapter"><a href="#buy" data-toc="buy">구매 목록</a></li><li class="toc-chapter"><a href="#references" data-toc="references">참고 자료</a></li></ol>
           <a href="#top" class="toc-top">맨 위로 ↑</a>
         </aside>
 
         <article class="prose" id="doc">
-          <h2 id="overview">한눈에 보기<a aria-label="한눈에 보기 링크" class="h-anchor" href="#overview">#</a></h2>
+          <h2 id="status">진행 상황<a aria-label="진행 상황 링크" class="h-anchor" href="#status">#</a></h2>
+<p>2026년 11월 30일 기준입니다. 부품을 주문했고, 보드에서 확인하기 전에 앱과 두 기기의 펌웨어를 먼저 만들었습니다. 펌웨어는 컴파일과 PC 테스트까지 마쳤고, 보드에서 돌려 보는 일이 다음입니다. 이 섹션 아래는 계획 단계에 쓴 내용이고, 만들면서 바뀐 점은 여기에 모았습니다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>할 일</th>
+<th>내용</th>
+<th>상태</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>케이스 출력 파일</td><td>기기 A, B의 STL과 맞춤 테스트 조각</td><td><span class="tag">완료</span></td></tr>
+<tr><td>기기 A 앱</td><td>두 곳의 날씨, 미세먼지, 손님용 Wi-Fi QR, 1시간마다 자동 갱신, 블루투스 전송</td><td><span class="tag">코드 완료</span></td></tr>
+<tr><td>기기 A 펌웨어</td><td>그림 받기, 플래시에 저장, 패널에 그리기</td><td><span class="tag">코드 완료</span></td></tr>
+<tr><td>기기 B 단어 탭 (폰)</td><td>카드, 퀴즈, 외운 단어, 통계, VocaTray와 동기화</td><td><span class="tag">코드 완료</span></td></tr>
+<tr><td>기기 B 펌웨어</td><td>화면, 터치, 와이파이, 시각, 구글 드라이브 동기화</td><td><span class="tag">코드 완료</span></td></tr>
+<tr><td>보드에서 확인</td><td>화면, 그림 전송, 터치, 동기화, 대기 전류</td><td><span class="tag tag-plan">다음</span></td></tr>
+<tr><td>할 일 연동 (기기 A)</td><td>삼성 리마인더를 Microsoft To Do로 읽기</td><td><span class="tag tag-todo">예정</span></td></tr>
+<tr><td>납땜, 케이스 출력, 조립</td><td>기기 A, B</td><td><span class="tag tag-todo">예정</span></td></tr>
+<tr><td>AI 음성 대화 (기기 B)</td><td>2차로 미룸</td><td><span class="tag tag-todo">예정</span></td></tr>
+</tbody>
+</table></div>
+<p class="note">코드 완료는 에뮬레이터와 PC 테스트로 확인했다는 뜻입니다. 실제 보드와 폰에서는 아직 돌려 보지 않았습니다.</p>
+<h3 id="status-a">기기 A에서 바뀐 점<a aria-label="기기 A에서 바뀐 점 링크" class="h-anchor" href="#status-a">#</a></h3>
+<ul>
+<li>첫 화면은 날씨와 일정 대신 <strong>집과 회사 두 곳의 날씨(어제와 기온 비교), 미세먼지, 오늘 할 일, 손님용 Wi-Fi QR</strong>을 한 장에 띄웁니다. 할 일은 삼성 리마인더를 Microsoft To Do로 동기화해 읽을 계획이고, 아직 붙이지 않았습니다.</li>
+<li>갱신은 15분이 아니라 <strong>06~23시에 1시간마다</strong>입니다. 지금 시각과 기온이 매시간 바뀌어서 "그림이 같으면 건너뛰기"는 넣지 않았습니다.</li>
+<li>화면 라이브러리 Seeed_GFX2는 쓰지 않고 패널을 <strong>SPI로 직접 구동</strong>합니다. 라이브러리가 그림 한 장(192KB)을 RAM에 통째로 올리는데, 보드의 RAM을 블루투스와 나눠 쓰면 모자라기 때문입니다. 그림은 플래시에서 조금씩 읽어 패널로 보냅니다.</li>
+<li>폰이 조각을 보내기 전에 보드가 저장 칸을 지우고 "준비 됨"을 알리는 단계를 더했습니다. 지우는 동안 보낸 조각이 사라지지 않게 하려는 것입니다.</li>
+<li>세로로도 쓸 수 있습니다. 앱이 세로로 그린 뒤 돌려서 보내므로 펌웨어는 그대로입니다.</li>
+</ul>
+<h3 id="status-b">기기 B에서 바뀐 점<a aria-label="기기 B에서 바뀐 점 링크" class="h-anchor" href="#status-b">#</a></h3>
+<ul>
+<li>1차는 <strong>VocaTray와 학습 기록을 주고받는 단어 공부</strong>입니다. <a href="/apps/vocatray/">VocaTray</a>(PC), 기기 A 앱의 단어 탭(폰), 이 패널이 구글 드라이브를 거쳐 같은 기록을 쓰도록 만들었습니다. 화면은 VocaTray의 카드, 퀴즈, 외운 단어, 통계를 거의 그대로 가져왔습니다.</li>
+<li><strong>AI 음성 대화는 2차</strong>로 미뤘습니다. 마이크, 앰프, 스피커는 나중에 다시 납땜하지 않도록 계획대로 처음부터 답니다.</li>
+<li>단어 공부 화면은 [알아요] [몰라요]와 라이트너 박스 대신 VocaTray의 [외웠어요] [몰라요] [다음]과 퀴즈를 씁니다. 뜻과 예문은 탭하지 않아도 처음부터 보입니다.</li>
+<li>단어장은 보드가 와이파이로 받지 않고 펌웨어에 넣습니다. 단어 관리용 웹 페이지도 만들지 않습니다.</li>
+<li>구글 계정은 패널 화면에 뜬 QR과 코드를 폰으로 열어 연결합니다. 기기에 저장하고 주고받는 정보는 <a href="/privacy/vocatray/">VocaTray 개인정보처리방침</a>에 적었습니다.</li>
+<li>플래시는 16MB 중 8MB만 쓰는 설정으로 시작합니다. 발음 음성을 넣을 때 다시 정합니다.</li>
+</ul>
+<h2 id="overview">한눈에 보기<a aria-label="한눈에 보기 링크" class="h-anchor" href="#overview">#</a></h2>
 <p>기기 두 대를 만들고, 부품비는 합쳐서 <strong>약 21.5만 원</strong>(배송비와 공구·소모품 별도)입니다. 기기 A는 폰이 만든 그림을 블루투스로 받아 7.3인치 컬러 화면에 띄우는 배터리형 정보 디스플레이로, 현관문에 자석으로 붙입니다. 기기 B는 USB 전원으로 켜 두고, 와이파이로 AI API에 직접 연결하는 4.26인치 터치 영어 공부·음성 대화 기기입니다.</p>
 <div class="table-wrap"><table>
 <thead>
@@ -1837,7 +1877,7 @@ void loop() {
 <li><a href="https://jlcpcb.com/" rel="noopener" target="_blank">JLCPCB</a> · <a href="https://hwdocs.hackclub.dev/user-contrib-guides/jlc-cost-optimizing/" rel="noopener" target="_blank">JLCPCB Cost optimizing (Hack Club)</a></li>
 </ul>
 
-          <p class="doc-note">이 페이지는 계획 단계의 기록입니다. 가격과 재고는 2026년 10월 25일 기준이고, 만들면서 바뀐 내용과 완성품은 별도 페이지로 정리합니다.</p>
+          <p class="doc-note">이 페이지는 계획 단계에 쓴 기록에 진행 상황을 덧붙인 것입니다. 가격과 재고는 2026년 10월 25일 기준이고, 완성품은 별도 페이지로 정리합니다.</p>
         </article>
       </div>
     </main>
