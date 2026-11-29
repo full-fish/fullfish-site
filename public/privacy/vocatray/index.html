@@ -13,38 +13,55 @@
     <header class="legal-header"><a href="/">FULLFISH</a></header>
     <main class="legal">
       <h1>VocaTray 개인정보처리방침</h1>
-      <p>시행일: 2026년 10월 27일</p>
-      <p>VocaTray(이하 &quot;앱&quot;)는 컴퓨터 작업 표시줄에서 영어 단어를 외우는 데스크톱 앱이에요. 회원가입이 없고, 개발자는 이용자의 학습 기록을 모으는 서버를 두지 않아요. 앱 소개는 <a href="/apps/vocatray/">VocaTray 홈페이지</a>에 있어요.</p>
-      <h2>1. 컴퓨터 안에만 저장하는 정보</h2>
-      <p>다음 정보는 이용자의 컴퓨터에만 저장되고 개발자에게 전송되지 않아요.</p>
+      <p>시행일: 2026년 11월 30일</p>
+      <p>VocaTray는 컴퓨터 작업 표시줄에서 영어 단어를 외우는 데스크톱 앱이에요. 같은 학습 기록을 이어서 쓰는 아래 두 기기도 이 방침을 따르고, 이 문서에서는 셋을 함께 &quot;앱&quot;이라고 불러요.</p>
       <ul>
-      <li><strong>기기 ID:</strong> 컴퓨터 이름과 임의의 문자 4개로 만든 이름(예: <code>my-pc-3f2a</code>). 여러 컴퓨터의 학습 기록 파일을 서로 구분하는 데만 써요.</li>
-      <li><strong>학습 기록:</strong> 고른 단어장, 외운 단어와 외웠다고 표시한 시각, 다시 외울 단어로 되돌린 단어와 그 시각.</li>
+      <li><strong>안드로이드 앱 &quot;e-ink 대시보드&quot;의 단어 탭</strong></li>
+      <li><strong>책상용 e-ink 단어 패널</strong> (기기 소개는 <a href="/projects/eink-display/">e-ink 디스플레이 프로젝트</a>에 있어요)</li>
       </ul>
-      <p>저장 위치는 Windows는 <code>%APPDATA%\com.vocatray.desktop</code>, macOS는 <code>~/Library/Application Support/com.vocatray.desktop</code> 폴더예요.</p>
-      <h2>2. Google 드라이브 연결 (선택)</h2>
-      <p>여러 컴퓨터에서 같은 학습 기록으로 이어서 외우고 싶을 때만 Google 계정을 연결해요. 연결하지 않아도 앱의 모든 학습 기능을 쓸 수 있어요.</p>
+      <p>두 기기는 개발자가 직접 쓰려고 만든 것이라 스토어에 배포하지 않아요. 회원가입이 없고, 개발자는 이용자의 학습 기록을 모으는 서버를 두지 않아요. VocaTray 소개는 <a href="/apps/vocatray/">VocaTray 홈페이지</a>에 있어요.</p>
+      <h2>1. 기기 안에만 저장하는 정보</h2>
+      <p>다음 정보는 이용자의 기기에만 저장되고 개발자에게 전송되지 않아요.</p>
       <ul>
-      <li><strong>요청하는 권한:</strong> <code>https://www.googleapis.com/auth/drive.appdata</code> 하나뿐이에요. 이 권한으로는 Google 드라이브 안에 이 앱 전용으로 만들어지는 숨김 폴더(앱 데이터 폴더)에만 접근할 수 있어요. 내 드라이브의 다른 파일과 폴더는 보거나 바꿀 수 없어요.</li>
-      <li><strong>올리는 정보:</strong> 1번의 기기 ID와 학습 기록을 담은 파일(<code>progress.기기ID.json</code>)을 컴퓨터마다 하나씩 올려요.</li>
-      <li><strong>읽는 정보:</strong> 같은 폴더에 있는, 이용자의 다른 컴퓨터가 올린 학습 기록 파일을 읽어 내 컴퓨터의 기록과 합쳐요.</li>
+      <li><strong>기기 ID:</strong> 기기마다 붙이는 이름이에요. 컴퓨터는 컴퓨터 이름과 임의의 문자 4개(예: <code>my-pc-3f2a</code>), 안드로이드 앱은 <code>phone-</code>과 임의의 문자 4개(예: <code>phone-3f2a</code>), 패널은 <code>panel-</code>과 임의의 문자 4개(예: <code>panel-3f2a</code>)로 만들어요. 여러 기기의 학습 기록 파일을 서로 구분하는 데만 써요.</li>
+      <li><strong>학습 기록:</strong> 고른 단어장, 외운 단어와 외웠다고 표시한 시각, 다시 외울 단어로 되돌린 단어와 그 시각, 퀴즈 기록(단어마다 나온 횟수, 맞힌 횟수, 연속으로 맞힌 횟수와 마지막으로 푼 시각, 날짜별로 푼 문제 수와 맞힌 수).</li>
+      </ul>
+      <p>저장 위치는 기기마다 달라요.</p>
+      <ul>
+      <li><strong>Windows:</strong> <code>%APPDATA%\com.vocatray.desktop</code> 폴더</li>
+      <li><strong>macOS:</strong> <code>~/Library/Application Support/com.vocatray.desktop</code> 폴더</li>
+      <li><strong>안드로이드 앱:</strong> 앱 전용 저장 공간. 다른 앱은 읽을 수 없어요.</li>
+      <li><strong>패널:</strong> 패널 보드 안의 플래시 메모리</li>
+      </ul>
+      <h2>2. Google 드라이브 연결 (선택)</h2>
+      <p>여러 기기에서 같은 학습 기록으로 이어서 외우고 싶을 때만 Google 계정을 연결해요. 연결하지 않아도 앱의 모든 학습 기능을 쓸 수 있어요. 어느 기기에서 연결해도 Google 로그인 화면에는 VocaTray로 표시돼요.</p>
+      <ul>
+      <li><strong>요청하는 권한:</strong> <code>https://www.googleapis.com/auth/drive.appdata</code> 하나뿐이고, 세 기기 모두 같아요. 이 권한으로는 Google 드라이브 안에 이 앱 전용으로 만들어지는 숨김 폴더(앱 데이터 폴더)에만 접근할 수 있어요. 내 드라이브의 다른 파일과 폴더는 보거나 바꿀 수 없어요.</li>
+      <li><strong>올리는 정보:</strong> 1번의 기기 ID와 학습 기록을 담은 파일(<code>progress.기기ID.json</code>)을 기기마다 하나씩 올려요.</li>
+      <li><strong>읽는 정보:</strong> 같은 폴더에 있는, 이용자의 다른 기기가 올린 학습 기록 파일을 읽어 이 기기의 기록과 합쳐요.</li>
       <li><strong>요청하지 않는 정보:</strong> Google 계정의 이름, 이메일 주소, 프로필 사진, 연락처, 그 밖의 드라이브 파일은 요청하지 않아요.</li>
-      <li><strong>로그인:</strong> 기본 웹 브라우저에 뜨는 Google 로그인 화면에서 해요. 앱은 비밀번호를 볼 수 없어요. 로그인 뒤 받은 인증 토큰은 운영체제의 자격 증명 저장소(Windows 자격 증명 관리자, macOS 키체인)에만 보관해요.</li>
-      <li><strong>전송 경로:</strong> 학습 기록은 이용자의 컴퓨터와 Google 서버 사이에서 암호화된 연결(HTTPS)로만 오가고, 개발자의 서버를 거치지 않아요.</li>
-      <li><strong>쓰는 목적:</strong> Google 드라이브에서 받은 데이터는 여러 컴퓨터의 학습 기록을 맞추는 데만 써요. 광고, 판매, AI 모델 학습에 쓰거나 다른 사람에게 넘기지 않아요.</li>
+      <li><strong>로그인과 인증 토큰:</strong> 어느 기기에서도 앱은 Google 비밀번호를 볼 수 없어요.
+        <ul>
+        <li>컴퓨터: 기본 웹 브라우저에 뜨는 Google 로그인 화면에서 해요. 받은 인증 토큰은 운영체제의 자격 증명 저장소(Windows 자격 증명 관리자, macOS 키체인)에만 보관해요.</li>
+        <li>안드로이드 앱: 폰에 등록된 Google 계정을 고르는 창에서 허락해요. 인증 토큰은 폰의 Google Play 서비스가 관리하고, 앱은 필요할 때 받아 쓰기만 할 뿐 따로 저장하지 않아요.</li>
+        <li>패널: 패널 화면에 뜬 주소(QR 코드)를 폰이나 컴퓨터의 브라우저로 열고, 화면의 코드를 넣어 허락해요. 받은 인증 토큰은 패널 보드의 플래시 메모리에만 보관해요.</li>
+        </ul>
+      </li>
+      <li><strong>전송 경로:</strong> 학습 기록은 이용자의 기기와 Google 서버 사이에서 암호화된 연결(HTTPS)로만 오가고, 개발자의 서버를 거치지 않아요.</li>
+      <li><strong>쓰는 목적:</strong> Google 드라이브에서 받은 데이터는 여러 기기의 학습 기록을 맞추는 데만 써요. 광고, 판매, AI 모델 학습에 쓰거나 다른 사람에게 넘기지 않아요.</li>
       </ul>
       <blockquote lang="en">VocaTray's use and transfer to any other app of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</blockquote>
       <p>(VocaTray가 Google API로 받은 정보를 쓰고 다른 앱으로 옮기는 일은 제한적 사용 요건을 포함한 Google API 서비스 사용자 데이터 정책을 따라요.)</p>
       <h2>3. 개발자에게 전송되는 정보</h2>
-      <p>없어요. 앱에는 사용 통계(애널리틱스), 광고, 오류 보고를 수집하는 기능이나 외부 SDK가 들어 있지 않아요.</p>
+      <p>없어요. 세 기기 모두 사용 통계(애널리틱스), 광고, 오류 보고를 수집하는 기능이나 그런 외부 SDK가 들어 있지 않아요.</p>
       <h2>4. 제3자 서비스</h2>
       <ul>
-      <li><strong>Google 드라이브 · Google 로그인 (Google LLC):</strong> 2번의 연결을 켠 경우에만 써요. Google이 처리하는 정보는 <a href="https://policies.google.com/privacy">Google 개인정보처리방침</a>을 따라요.</li>
+      <li><strong>Google 드라이브, Google 로그인, Google Play 서비스 (Google LLC):</strong> 2번의 연결을 켠 경우에만 써요. Google Play 서비스는 안드로이드 앱의 로그인에만 써요. Google이 처리하는 정보는 <a href="https://policies.google.com/privacy">Google 개인정보처리방침</a>을 따라요.</li>
       </ul>
       <h2>5. 보관 기간과 삭제</h2>
       <ul>
-      <li><strong>컴퓨터의 기록:</strong> 이용자가 지울 때까지 보관해요. 앱을 지운 뒤 1번의 저장 폴더를 지우면 모두 지워져요.</li>
-      <li><strong>Google 연결 끊기:</strong> 앱 메뉴에서 연결을 끊으면 컴퓨터에 보관한 인증 토큰을 지워요. <a href="https://myaccount.google.com/connections">Google 계정 → 서드파티 앱 및 서비스</a>에서 VocaTray의 권한을 직접 없앨 수도 있어요.</li>
+      <li><strong>기기의 기록:</strong> 이용자가 지울 때까지 보관해요. 컴퓨터는 앱을 지운 뒤 1번의 저장 폴더를 지우면, 안드로이드 앱은 앱을 지우면 모두 지워져요. 패널은 보드의 플래시 메모리를 모두 지우면 지워져요.</li>
+      <li><strong>Google 연결 끊기:</strong> 컴퓨터는 앱 메뉴에서 연결을 끊으면 보관한 인증 토큰을 지워요. 안드로이드 앱은 메뉴에서 연결을 끊으면 Google에 준 권한을 거둬요. 패널은 설정에서 연결을 끊으면 Google에 토큰 폐기를 요청한 뒤 보드에 보관한 토큰을 지워요. 인터넷이 끊겨 있으면 폐기 요청은 건너뛰니, <a href="https://myaccount.google.com/connections">Google 계정 → 서드파티 앱 및 서비스</a>에서 VocaTray의 권한을 직접 없애 주세요. 이 페이지에서는 언제든 직접 없앨 수 있어요.</li>
       <li><strong>드라이브에 남은 기록:</strong> Google 드라이브 웹 → 설정 → 앱 관리 → VocaTray → 옵션 → &quot;숨겨진 앱 데이터 삭제&quot;로 지울 수 있어요.</li>
       </ul>
       <h2>6. 아동</h2>
