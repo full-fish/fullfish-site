@@ -71,7 +71,9 @@ MAG_POS = [(sx * 78.0, y) for sx in (-1, 1) for y in (-49.0, 0.0, 49.0)]
 # 아래쪽 두 나사는 보드, 배터리와 겹치지 않게 옆벽 중간으로 올린다
 SCREW_POS = [(-88.6, 59.6), (88.6, 59.6), (-88.6, -8.0), (88.6, -8.0)]
 POST_R = 2.8
-INSERT_D, INSERT_DEPTH = 3.1, 5.0       # M2 열 인서트 (OD 3.2, L3)
+# 인서트 없이 M2 나사를 바로 박는 구멍 (보드 기둥과 같은 1.6mm).
+# M2×6 나사 끝이 기둥 윗면에서 4.3mm 들어가므로 깊이 5mm면 0.7mm 남는다.
+PILOT_D, PILOT_DEPTH = 1.6, 5.0
 SCREW_D, HEAD_D, HEAD_DEPTH = 2.4, 4.4, 1.8
 
 # ───────────── 다리와 경첩 ─────────────
@@ -115,11 +117,11 @@ def front_frame():
                     FPC_X + FPC_NOTCH_W / 2, py0 + EPS, RIM_TOP + EPS)
     body = shell - cavity - pocket - window - fpc_notch
 
-    # 뒷판 나사 기둥 (열 인서트)
+    # 뒷판 나사 기둥 (M2 나사를 바로 박는 1.6mm 구멍)
     inner = extrude(rrect(W - 0.4, H - 0.4, CORNER_R - 0.2), 0, FRAME_D)
     posts = union([cyl_z(x, y, RIM_TOP - EPS, FRAME_D, POST_R) for x, y in SCREW_POS])
     body = body + (posts ^ inner)
-    cuts = [cyl_z(x, y, FRAME_D - INSERT_DEPTH, FRAME_D + EPS, INSERT_D / 2) for x, y in SCREW_POS]
+    cuts = [cyl_z(x, y, FRAME_D - PILOT_DEPTH, FRAME_D + EPS, PILOT_D / 2) for x, y in SCREW_POS]
 
     # EN04 왼쪽 두 구멍 받침 기둥 (M2 나사를 바로 박는 1.6mm 구멍)
     for bx, by in BOARD_HOLES_LEFT:
