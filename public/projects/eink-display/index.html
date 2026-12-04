@@ -424,18 +424,19 @@
 <ol>
 <li>앞틀 나사 기둥 4개에 열 인서트를 넣고, 버튼 캡을 아래 벽 구멍에 안쪽에서 끼웁니다.</li>
 <li>패널을 화면이 창 쪽으로 오게 앞틀에 넣고, FPC를 뒤로 접어 연장 보드에 꽂습니다. 연장 보드는 패널 뒤에 양면테이프로 붙입니다.</li>
-<li>연장 케이블을 위로 올려 직각으로 접고, EN04의 50핀 단자에 꽂습니다. 화면 종류 점퍼는 50핀 쪽에 둡니다.</li>
+<li>연장 케이블을 위로 올려 직각으로 접고, EN04의 50핀 단자에 꽂습니다. 접점은 패널 FPC를 EN04에 바로 꽂을 때와 같은 쪽을 향하게 합니다. 화면 종류 점퍼는 50핀 쪽에 둡니다.</li>
 <li>EN04를 버튼 변이 아래 벽에 닿게 넣고, 왼쪽 두 구멍은 M2 나사로, 나머지는 폼테이프로 고정합니다.</li>
 <li>뒷판 홈에 자석 6개를 같은 극이 바깥을 보게 붙입니다. 다리를 칸에 넣고 양쪽 핀 홈에서 핀을 밀어 넣어 홈을 글루로 막은 뒤, 가림판을 칸 안쪽에 붙입니다. 가림판의 경첩 쪽 3mm는 비워 둡니다.</li>
-<li>배터리를 뒷판 울타리 안에 넣고 커넥터를 꽂은 뒤, 뒷판을 앞틀에 M2 나사 4개로 닫습니다. 바깥면에 펠트 패드, 다리 끝에 고무 패드를 붙입니다.</li>
+<li>배터리를 뒷판 울타리 안에 넣고 커넥터를 꽂습니다. 뒷판을 닫기 전에 폰에서 그림을 한 번 보내 화면이 뜨는지 봅니다. 닫은 뒤에는 연결 문제를 찾기 어렵습니다.</li>
+<li>뒷판을 앞틀에 M2 나사 4개로 닫고, 바깥면에 펠트 패드, 다리 끝에 고무 패드를 붙입니다.</li>
 </ol>
 <h3 id="a-steps">만드는 법 (8단계, 약 6주)<a aria-label="만드는 법 (8단계) 링크" class="h-anchor" href="#a-steps">#</a></h3>
-<p>각 단계가 완료 기준을 통과하면 다음으로 넘어갑니다. 가장 오래 걸리기 쉬운 구간은 그림 전송(4단계)과 자동 갱신(6단계)입니다.</p>
+<p>각 단계가 완료 기준을 통과하면 다음으로 넘어갑니다. 가장 오래 걸리기 쉬운 구간은 그림 전송(4단계)과 자동 갱신(6단계)입니다. 케이스(8단계)는 받은 보드에 맞춰 보고 고쳐 뽑느라 시간이 걸리므로, 보드가 오면 2단계와 함께 테스트 조각부터 뽑기 시작합니다.</p>
 <ol>
 <li><strong>개발 환경 준비</strong>
 <ul>
-<li>Arduino IDE 2에 <strong>Seeed nRF52 Boards</strong> 패키지를 설치합니다. 블루투스 라이브러리(Adafruit Bluefruit)가 함께 들어 있습니다 (<a href="https://wiki.seeedstudio.com/XIAO-BLE-Sense-Bluetooth_Usage/" rel="noopener" target="_blank">Seeed 위키</a>).</li>
-<li>보드는 <strong>Seeed XIAO nRF52840 Plus</strong>를 고르고, 화면 라이브러리 <strong>Seeed_GFX2</strong>는 GitHub ZIP으로 설치합니다 (<a href="https://wiki.seeedstudio.com/epaper_EN04/" rel="noopener" target="_blank">EN04 위키</a>).</li>
+<li>Arduino IDE 2에 <strong>Seeed nRF52 Boards</strong> 패키지를 설치합니다. 이름이 비슷한 Seeed nRF52 mbed-enabled Boards가 아닙니다. 블루투스 라이브러리(Adafruit Bluefruit)가 함께 들어 있습니다 (<a href="https://wiki.seeedstudio.com/XIAO-BLE-Sense-Bluetooth_Usage/" rel="noopener" target="_blank">Seeed 위키</a>).</li>
+<li>보드는 <strong>Seeed XIAO nRF52840 Plus</strong>를 고르고, 화면 라이브러리 <strong>Seeed_GFX2</strong>는 GitHub ZIP으로 설치합니다 (<a href="https://wiki.seeedstudio.com/epaper_EN04/" rel="noopener" target="_blank">EN04 위키</a>). Seeed_GFX2는 2단계에서 화면을 확인하는 데만 씁니다. 그림 한 장을 RAM에 통째로 올리는 라이브러리라 블루투스와 함께 쓰면 RAM이 모자랍니다 (4단계).</li>
 <li>폰에는 테스트용 Nordic <strong>nRF Connect</strong> 앱을 깔아 둡니다.</li>
 </ul>
 </li>
@@ -443,18 +444,22 @@
 <ul>
 <li>50핀 리본을 EN04에 끼우고 화면 종류 점퍼를 <strong>50핀</strong> 쪽으로 맞춘 뒤, Seeed_GFX2의 7.3인치 Spectra 6 예제를 올립니다.</li>
 <li>빨리 확인하려면 <a href="https://wiki.seeedstudio.com/EN04_opendisplay" rel="noopener" target="_blank">OpenDisplay</a> 펌웨어로 Chrome에서 사진을 바로 보낼 수 있습니다.</li>
+<li>패널을 FPC가 나오는 변이 아래로 오게 두고(케이스 안의 방향) 그림이 똑바로 서는지 봅니다. 거꾸로면 펌웨어나 앱에서 180° 돌려 보냅니다. FPC의 접점이 어느 쪽을 향하게 꽂았는지도 사진으로 남겨 둡니다. 케이스에서 연장 케이블을 꽂을 때 같은 방향으로 꽂아야 합니다.</li>
 <li>완료 기준: 6색 테스트 그림이 뜨고, USB를 뽑아도 화면이 남아 있습니다.</li>
 </ul>
 </li>
-<li><strong>블루투스로 글자 보내기</strong>
+<li><strong>블루투스로 글자 받기</strong>
 <ul>
-<li>Bluefruit의 bleuart 예제로 시작해, nRF Connect에서 보낸 글자를 화면에 그리도록 고칩니다. 이 단계는 영문으로 테스트합니다.</li>
-<li>완료 기준: 폰에서 보낸 "Hello"가 화면에 표시됩니다.</li>
+<li>Bluefruit의 bleuart 예제를 올리고, nRF Connect로 연결해 보낸 글자를 시리얼 모니터로 봅니다. 이 단계는 영문으로 테스트합니다.</li>
+<li>화면에는 그리지 않습니다. 2단계의 Seeed_GFX2와 블루투스를 한 스케치에 넣으면 RAM이 모자랍니다. 화면은 4단계에서 패널을 직접 구동해 그립니다.</li>
+<li>완료 기준: 폰에서 보낸 "Hello"가 시리얼 모니터에 찍힙니다.</li>
 </ul>
 </li>
 <li><strong>그림 전송 만들기</strong>
 <ul>
 <li>800×480 6색 그림은 픽셀당 4비트라 192,000바이트입니다. 242바이트씩 794조각으로 받아 EN04의 2MB 저장 공간에 기록합니다.</li>
+<li>저장 공간은 지운 칸에만 쓸 수 있고, 지우는 데 시간이 걸립니다. 머리글을 받으면 칸부터 지우고, 다 지운 뒤 폰에 '준비 됨'을 알려 그다음에 조각을 받습니다 (<a href="#a-firmware">펌웨어 설계</a>).</li>
+<li>패널은 Seeed_GFX2 없이 SPI로 직접 구동합니다. 저장 공간에서 그림을 조금씩 읽어 패널로 흘려보내므로 RAM에 그림 한 장을 올리지 않습니다. 패널 초기화 순서는 <a href="https://github.com/Seeed-Studio/Seeed_GFX2" rel="noopener" target="_blank">Seeed_GFX2</a>의 ED2208 드라이버 소스에서 가져옵니다.</li>
 <li>앱보다 먼저 PC 파이썬(bleak)으로 테스트 그림을 보내 보면 펌웨어 문제를 빨리 찾습니다.</li>
 <li>완료 기준: 테스트 그림이 깨짐 없이 뜨고, 조각 하나를 빼면 CRC 오류로 거부됩니다.</li>
 </ul>
@@ -474,12 +479,15 @@
 <li><strong>배터리 연결과 절전</strong>
 <ul>
 <li>배터리 커넥터를 JST-PH로 바꿔 달고(배터리 고르기 참고) 극성을 확인해 꽂은 뒤, 절전 체크리스트를 적용합니다. 멀티미터(µA 범위)로 대기 전류를 잽니다.</li>
+<li>µA 범위는 멀티미터 안의 저항이 커서, 재는 동안 화면 갱신처럼 수십 mA가 흐르면 전압이 떨어져 보드가 재시작합니다. 켜고 그리는 동안은 멀티미터의 두 단자를 전선으로 이어 두었다가, 보드가 잠든 뒤에 전선을 떼고 읽습니다.</li>
 <li>완료 기준: 대기 평균 30µA 이하, 배터리만으로 갱신해도 재시작이 없습니다.</li>
 </ul>
 </li>
 <li><strong>케이스 출력과 마감</strong>
 <ul>
-<li>케이스를 출력하고 리본 케이블이 꺾이지 않게 고정합니다.</li>
+<li>a0 테스트 조각부터 뽑아 보드의 버튼, 스위치, USB-C, 나사 구멍이 맞는지 봅니다. 어긋나면 STL 스크립트의 값을 실측값으로 고쳐 다시 만들고(<a href="https://github.com/full-fish/fullfish-site/tree/main/cad/eink-display" rel="noopener" target="_blank">cad/eink-display</a>), 맞으면 나머지 조각을 뽑습니다.</li>
+<li>조립하기 전에 FPC 연장 보드와 케이블로 바꿔 꽂고 책상 위에서 화면이 뜨는지 먼저 봅니다.</li>
+<li><a href="#a-case-2-print">디자인 ② 조립 순서</a>대로 조립하고, 리본 케이블이 꺾이지 않게 고정합니다.</li>
 <li>완료 기준: 1주일 동안 문제없이 자동 갱신됩니다.</li>
 </ul>
 </li>
@@ -491,6 +499,7 @@
 <li>보드는 1~2초마다 블루투스 광고 신호를 보내며 대기합니다.</li>
 <li>폰이 연결하면 MTU를 247바이트로, 전송 모드를 2M PHY로 올립니다.</li>
 <li>폰이 <strong>머리글</strong>(크기, 형식, 전체 길이, CRC, 갱신 방식)을 보냅니다.</li>
+<li>보드가 저장 칸을 지우고 <strong>준비 됨</strong>을 알립니다. 폰은 이 알림을 받은 뒤에 조각을 보냅니다. 기다리지 않고 보내면 지우는 동안 받은 앞쪽 조각이 사라집니다.</li>
 <li>폰이 그림을 <strong>조각</strong>으로 나눠 '응답 없는 쓰기'로 보냅니다. 192,000바이트면 794조각입니다.</li>
 <li>폰이 <strong>끝 신호</strong>를 보내면 보드가 CRC를 비교합니다. 맞으면 화면을 갱신하고, 틀리면 '실패 + 빠진 순번'을 알려 다시 받습니다.</li>
 <li>갱신이 끝나면 패널을 절전시키고 연결을 끊은 뒤 1번으로 돌아갑니다.</li>
@@ -508,7 +517,7 @@
 <tr>
 <td>제어 (CTRL)</td>
 <td>쓰기, 알림</td>
-<td>머리글·끝 신호 받기, 성공/실패와 상태 알리기</td>
+<td>머리글·끝 신호 받기, 준비 됨, 성공/실패, 빠진 순번 알리기</td>
 </tr>
 <tr>
 <td>데이터 (DATA)</td>
@@ -599,7 +608,7 @@ void onData(uint16_t conn, BLECharacteristic* chr, uint8_t* buf, uint16_t len) {
   uint16_t seq = buf[0] | (buf[1] &lt;&lt; 8);
   uint32_t off = seq * 242;
   if (len &gt; 2 &amp;&amp; off + (len - 2) &lt;= FRAME_SIZE) {
-    flashWrite(off, buf + 2, len - 2);  // RAM 대신 2MB 저장 공간에 기록
+    flashWrite(off, buf + 2, len - 2);  // RAM 대신 2MB 저장 공간에 기록 (미리 지운 칸, 아래 설명)
   }
 }
 
@@ -632,7 +641,12 @@ void loop() {
   delay(1000);  // 쉬는 동안 칩이 저전력 상태로 들어감
 }
 </code></pre>
-<p>화면 그리기는 블루투스 콜백 안에서 하지 말고 표시만 해 두었다가 loop에서 처리하세요. 콜백이 길어지면 통신이 끊길 수 있습니다.</p>
+<p>화면 그리기는 블루투스 콜백 안에서 하지 말고 표시만 해 두었다가 loop에서 처리하세요. 콜백이 길어지면 통신이 끊길 수 있습니다. 저장 칸 지우기와 CRC 계산도 오래 걸리므로 loop에서 합니다.</p>
+<p>뼈대의 <code>flashWrite</code>를 만들 때 두 가지를 지킵니다.</p>
+<ul>
+<li>저장 공간은 지운 칸에만 쓸 수 있습니다. 머리글을 받으면 loop에서 그림이 들어갈 칸(192,000바이트를 4KB 단위로 올린 47칸)을 지우고, 끝나면 CTRL로 '준비 됨'을 알립니다.</li>
+<li>nRF52840의 QSPI는 주소와 길이가 4의 배수여야 합니다. 조각의 위치(순번 × 242)와 길이는 4의 배수가 아니므로, 주소를 4의 배수로 내리고 앞뒤를 0xFF로 채워 씁니다. 저장 공간은 쓰기로 1을 0으로만 바꾸므로, 0xFF로 채운 자리는 이웃 조각을 덮어쓰지 않습니다.</li>
+</ul>
 <p><strong>절전 체크리스트</strong> (<a href="https://forum.seeedstudio.com/t/system-on-sleep-of-xiao-ble/270472?page=4" rel="noopener" target="_blank">Seeed 포럼 실측 스레드</a>)</p>
 <ul class="tasks">
 <li><span aria-hidden="true" class="task-box"></span>연결 LED와 상태 LED 끄기</li>
