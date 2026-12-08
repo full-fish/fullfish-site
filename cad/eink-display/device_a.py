@@ -60,16 +60,23 @@ BUTTON_TIP = 1.45                       # 버튼 액추에이터가 변 밖으�
 USB_BX, USB_W, USB_H, USB_DZ = 65.62, 12.4, 7.4, 3.2   # 플러그 몸통 12×7 + 여유
 
 # ───────────── 배터리: Maxpower MP523450P (다리 칸 오른쪽에 가로로) ─────────────
-BAT_L, BAT_WID, BAT_T = 50.0, 34.0, 5.2
+# 길이는 규격 50mm에 보호 회로(노란 테이프) 쪽 끝을 더한 값. 실물이 2mm쯤 길어 울타리에 안 들어갔다 (2026-12-09)
+BAT_L, BAT_WID, BAT_T = 52.0, 34.0, 5.2
 BAT_CLR = 0.8
-BAT_CX, BAT_CY = 59.5, -38.5
+# 길어진 만큼 오른쪽으로 1mm (가림판과 띄움), 위로 1mm (오른쪽 아래 나사 기둥과 띄움)
+BAT_CX, BAT_CY = 60.5, -37.5
 BAT_Z0 = RIM_TOP + 0.5                  # 패널 뒷면 + 양면테이프
+# 배터리 선은 보호 회로 쪽 짧은 변의 가운데가 아니라 한 모서리에서 나온다 (2026-12-07 사진).
+# 울타리의 다리 칸 쪽 짧은 변에서 위쪽 모서리를 ㄱ자로 이만큼씩 튼다
+WIRE_GAP = 10.0
 
 # ───────────── 자석, 나사 ─────────────
 MAG_D, MAG_T, MAG_CLR, MAG_SKIN = 10.0, 3.0, 0.2, 0.5
 MAG_POS = [(sx * 78.0, y) for sx in (-1, 1) for y in (-49.0, 0.0, 49.0)]
-# 아래쪽 두 나사는 보드, 배터리와 겹치지 않게 옆벽 중간으로 올린다
-SCREW_POS = [(-88.6, 59.6), (88.6, 59.6), (-88.6, -8.0), (88.6, -8.0)]
+# 옆벽 중간 두 나사는 보드, 배터리와 겹치지 않게 아래 모서리에서 올린 것이다.
+# 그래서 아래 끝이 벌어져서, 자리가 남는 배터리 쪽 아래 모서리에 하나를 더한다 (보드 쪽 아래 모서리는 보드 자리라 못 넣는다)
+BOTTOM_SCREW = (88.6, -59.6)
+SCREW_POS = [(-88.6, 59.6), (88.6, 59.6), (-88.6, -8.0), (88.6, -8.0), BOTTOM_SCREW]
 POST_R = 2.8
 # 인서트 없이 M2 나사를 바로 박는 구멍 (보드 기둥과 같은 1.6mm).
 # M2×6 나사 끝이 기둥 윗면에서 4.3mm 들어가므로 깊이 5mm면 0.7mm 남는다.
@@ -229,12 +236,13 @@ def back_plate():
     ]) - union([cyl_z(x, y, 0, 20, POST_R + 0.4) for x, y in SCREW_POS])
     plate = plate + lips
 
-    # 배터리 칸 울타리 (뒷판 안쪽에서 배터리 옆면까지 내려옴, 왼쪽에 전선 틈)
+    # 배터리 칸 울타리 (뒷판 안쪽에서 배터리 옆면까지 내려옴, 왼쪽 위 모서리에 전선 틈)
     bw, bh = BAT_L + 2 * BAT_CLR, BAT_WID + 2 * BAT_CLR
     z_fence = BAT_Z0 + BAT_T - 2.0
+    xl, yt = BAT_CX - bw / 2, BAT_CY + bh / 2      # 울타리 안쪽의 왼쪽 변, 위쪽 변
     fence = (extrude(rrect(bw + 2.4, bh + 2.4, 1.5, BAT_CX, BAT_CY), z_fence, FRAME_D + EPS)
              - extrude(rrect(bw, bh, 0.5, BAT_CX, BAT_CY), z_fence - 1, FRAME_D + 1)
-             - box(BAT_CX - bw / 2 - 3, BAT_CY - 6, z_fence - 1, BAT_CX - bw / 2 + 1, BAT_CY + 6, FRAME_D + 1))
+             - box(xl - 3, yt - WIRE_GAP, z_fence - 1, xl + WIRE_GAP, yt + 3, FRAME_D + 1))
     plate = plate + fence
 
     cuts = []
@@ -263,6 +271,18 @@ def bay_cover():
     return box(-x, y0, FRAME_D - COVER_T, x, y1, FRAME_D)
 
 
+def corner_post():
+    """아래쪽 나사 기둥만 따로 뽑는 조각. 기둥이 없던 앞틀(2026-12-09 전에 뽑은 것)의 배터리 쪽 아래 구석에 에폭시로 붙인다.
+
+    앞틀을 새로 뽑으면 기둥이 붙어 있어 필요 없다. 앞틀 안쪽 구석 모양대로 0.15mm 작게 깎고,
+    바닥에 바른 풀 두께만큼 뒷판을 들지 않게 0.3mm 낮게 만든다.
+    """
+    x, y = BOTTOM_SCREW
+    top = FRAME_D - 0.3
+    corner = extrude(rrect(2 * IN_X - 0.3, 2 * IN_Y - 0.3, CORNER_R - WALL - 0.15), RIM_TOP, top)
+    return (cyl_z(x, y, RIM_TOP, top, POST_R) ^ corner) - cyl_z(x, y, top - PILOT_DEPTH, top + EPS, PILOT_D / 2)
+
+
 def button_cap():
     """버튼 캡: 안쪽 턱(지름 7) + 벽을 지나 0.8mm 튀어나오는 기둥. 턱 쪽이 바닥.
 
@@ -287,6 +307,7 @@ def dummies():
 
 def main():
     frame, plate, lg, cover, cap = front_frame(), back_plate(), leg(), bay_cover(), button_cap()
+    post = corner_post()
 
     def phys(m):            # 설계 좌표(거울상) → 실제 공간
         return m.mirror((1, 0, 0))
@@ -297,6 +318,7 @@ def main():
         "a3_leg": phys(lg).rotate((0, 180, 0)),                        # 바깥면이 바닥
         "a4_button_cap_x3": union([cap.translate((i * 10.0, 0, 0)) for i in range(3)]),
         "a5_bay_cover": cover,
+        "a6_corner_post": phys(post),                                  # 붙이는 면(앞틀 바닥 쪽)이 바닥
         # 맞춤 테스트: 앞틀 왼쪽 아래 (버튼, USB-C 구멍, 보드 기둥, 패널 모서리)만 얇게 먼저 뽑아 본다
         "a0_test_bottom_left": phys(frame ^ box(-W / 2 - 1, -H / 2 - 1, -1, -10, -H / 2 + 14, FRAME_D + 1)),
     }
@@ -310,6 +332,8 @@ def main():
     print("  뒷판 × 다리(접힘):", round(overlap_volume(plate, lg), 3))
     print("  가림판 × 뒷판:", round(overlap_volume(cover, plate), 3))
     print("  가림판 × 다리(접힘):", round(overlap_volume(cover, lg), 3))
+    print("  붙이는 기둥 × 뒷판:", round(overlap_volume(post, plate), 3))
+    print("  붙이는 기둥 × 배터리:", round(overlap_volume(post, dummies()["배터리"]), 3))
     for name, d in dummies().items():
         print(f"  {name} × 앞틀: {round(overlap_volume(d, frame), 3)}, × 뒷판: {round(overlap_volume(d, plate), 3)}")
     rows = [(a, round(overlap_volume(leg_at(a), plate), 2)) for a in (0, 10, 20, 25, 29, 31, 33, 36)]
