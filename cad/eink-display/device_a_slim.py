@@ -256,9 +256,9 @@ def plate_solid():
     sx, sy = SPOT
     ro = TT_R + TT_CLR + TT_WALL
     plate = plate + cyl_z(sx, sy, TT_BOTTOM, FRAME_D + EPS, ro)
-    # 다리 홈 바닥 보강 (홈 깊이 2.4라 판이 0.6만 남아서 안쪽에 0.8 덧댐)
+    # 다리 홈 바닥 보강 (홈 깊이 2.8이라 판이 0.2만 남아서 안쪽에 1.0 덧댐, 바닥 1.2)
     hw = LEG_W / 2 + BAY_CLR + 1.2
-    plate = plate + box(sx, sy - hw, FRAME_D - 0.8, sx + LEG_L + FINGER + 1.2, sy + hw, FRAME_D + EPS)
+    plate = plate + box(sx, sy - hw, FRAME_D - 1.0, sx + LEG_L + FINGER + 1.2, sy + hw, FRAME_D + EPS)
     # 손톱 홈이 깊은 자리는 덧댐을 1.6으로 (남는 막 1.2)
     plate = plate + box(sx + LEG_L - 1, sy - hw, FRAME_D - 1.6, sx + LEG_L + FINGER + 1.2, sy + hw, FRAME_D + EPS)
     # USB-C 받침턱: 플러그를 꽂을 때 보드가 위로 밀리지 않게 보드 위 변 바로 뒤에서 받는다 (틈 0.25)
@@ -271,7 +271,9 @@ def plate_cuts():
     """돌림판 자리, 다리 홈, 손톱 홈, 통 바닥 자석 3개 (접는 쪽, 가로, 세로).
     뒤집은 가로(+90°, 버튼이 위)로는 6°밖에 안 기울어 앞으로 넘어지므로 그 자리에는 자석을 두지 않는다."""
     sx, sy = SPOT
-    depth = LEG_REC + LEG_T + 0.2
+    # 다리 밑 0.6 여유: 자석이 돌림판을 0.2 끌어내리고 핀 구멍 여유만큼 경첩이 더 내려가도
+    # 접은 다리가 홈 바닥(통 가장자리)을 받침점 삼아 끝이 들리지 않게. 출력 높이 2.8은 층 경계
+    depth = LEG_REC + LEG_T + 0.6
     hw = LEG_W / 2 + BAY_CLR
     ro = TT_R + TT_CLR
     end = sx + LEG_L + FINGER - hw
