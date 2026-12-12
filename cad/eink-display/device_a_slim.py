@@ -4,11 +4,12 @@
 - 바깥 크기 186 × 128 × 18 → 175.4 × 119.4 × 16.2. 케이스가 패널보다 한쪽 2.6mm(여유 0.4 + 벽 2.2)만 크다.
   아래쪽만 패널 선(FPC)이 꺾여 나갈 3mm를 더 둔다.
 - 다리 칸 대신 뒷면에 돌림판(s5_turntable)과 다리(s3_leg)가 있다. 다리는 뒷판 홈에 납작하게 접혀 들어가
-  뒷면이 평평하고, 문에 붙일 때도 떼지 않는다. 세울 때는 다리를 펴고(46.6°에서 멈춤) 돌림판째 돌려
+  뒷면이 평평하고, 문에 붙일 때도 떼지 않는다. 세울 때는 다리를 펴고(58.5°에서 멈춤) 돌림판째 돌려
   아래(가로) 또는 보드 쪽 변(세로)을 향하게 한다. 돌림판은 두 아래 변에서 똑같이 66mm라 가로, 세로 모두 20°로 선다.
   돌림판은 자석 한 쌍이 뒷판 쪽으로 당겨 잡고, 뒷판 쪽 자석 3개가 접는 쪽, 가로, 세로 자리에서 딸깍 맞게 한다.
-  다리 꼬리는 돌림판 깊이 들어가 축에서 3~6.6mm 떨어진 곳에서 멈춘다 (지렛대가 길어 멈춤면과 핀에 걸리는 힘이 작다).
-  다리 밑면 혹에 자석이 하나 있어, 접으면 돌림판 자석과 붙어 다리를 잡는다 (경첩에서 9mm라 다리 끝에서는 약 1N이면 열림).
+  다리 꼬리는 돌림판 깊이 들어가 축에서 3~4.8mm 떨어진 곳에서 멈춘다 (꼬리가 길수록 멈춤면과 핀에 걸리는 힘이 작다).
+  다리 밑면 혹에 자석이 하나 있어, 접으면 돌림판 자석과 붙어 다리를 잡는다 (경첩에서 8.6mm라 다리 끝에서는 약 1.2N이면 열림).
+  다리 길이 80은 편 다리를 자석이 닫는 쪽으로 당기는 힘을 줄이려는 것 (같은 20°에 더 많이 펴져 자석이 멀어짐).
 - 자석은 실물 두께 2.5mm. 뒷판 = 자석 2.5 + 바깥 막 0.5 = 3.0mm.
 - 보드 부품 끝과 뒷판 사이 여유 1.0mm, 보드 밑 연결 부품(2.1mm)과 보드 사이 여유 0.9mm.
 - 패널 옆에 턱이 없어 보드를 앞틀 기둥에 나사로 고정할 수 없다. 뒷판의 핀 두 개가 보드 왼쪽 두 구멍에 들어가 잡고,
@@ -79,6 +80,8 @@ USB_BX, USB_W, USB_H, USB_DZ = 65.62, 12.4, 7.4, 3.2
 
 # ───────────── 두께 ─────────────
 MAG_D, MAG_T, MAG_CLR, MAG_SKIN = 10.0, 2.5, 0.2, 0.5
+MAG_H = MAG_T + 0.1                            # 돌림판, 다리, 통 바닥 자석 홈 깊이 2.6 (층 0.2의 경계라 슬라이서마다 갈리지 않음.
+                                               # 자석은 끝까지 밀어 넣어 0.1 들어가 앉게: 튀어나와 돌림판을 띄우지 않음)
 BACK_T = MAG_T + MAG_SKIN                                           # 3.0
 FRAME_D = round(BOARD_Z + BOARD_T + PARTS_H + PARTS_MARGIN, 2)      # 13.21
 DEPTH = FRAME_D + BACK_T                                            # 16.21
@@ -111,27 +114,32 @@ PIN_POST_R, PIN_R, PIN_LEN, PIN_PRESS = 2.2, 0.85, 2.0, 0.2
 SPOT_D = 66.0                                  # 두 아래 변에서 돌림판 가운데까지
 SPOT = (-W / 2 + SPOT_D, Y_BOT + SPOT_D)       # (-21.7, 4.8). 통이 보드 위 변과 2.7mm 떨어짐
 TILT = 20.0                                    # 뒤로 기우는 각도
-LEG_L, LEG_W, LEG_T = 70.0, 14.0, 2.0          # 경첩 축에서 다리 끝까지, 폭, 두께
+LEG_L, LEG_W, LEG_T = 80.0, 14.0, 2.0          # 경첩 축에서 다리 끝까지, 폭, 두께. 길수록 같은 20°에 더 많이 펴져
+                                               # 다리 자석이 돌림판 자석에서 멀어진다 (편 다리를 닫는 쪽으로 당기는 힘이 작아짐)
 LEG_REC = 0.2                                  # 접었을 때 다리 바깥면이 뒷면보다 들어간 깊이
 AX_D = 2.0                                     # 경첩 축 깊이 (뒷면에서)
 KN_R = 1.8                                     # 경첩 마디 반지름 (윗면이 다리 바깥면과 같고, 홈 바닥과 0.2 띄움)
-PIN_HOLE_LEG, PIN_HOLE_TT = 1.9, 2.0           # 1.75mm 필라멘트 핀 구멍. 29mm 핀이 세 구멍을 꿰므로 돌림판 쪽은 넉넉히
-                                               # (뽑으면 0.1~0.2 작아짐. 기존 판 경첩도 1.9)
+PIN_HOLE_LEG, PIN_HOLE_TT = 2.0, 2.0           # 1.75mm 필라멘트 핀 구멍. 옆으로 누운 구멍은 층 계단 때문에 0.1~0.2 작게 뽑혀
+                                               # 1.9면 핀이 안 들어감. 핀은 돌림판 테두리의 구멍 양 끝을 에폭시로 막아 고정하고 다리 구멍에서 돈다
 SLOT_D = 2.0                                   # 다리 몸통 쪽 홈 바닥: 축에서 이만큼 안쪽 (그 밑에 돌림판 자석)
-STOP_DEPTH = 4.3                               # 꼬리 멈춤면이 닿는 홈 바닥: 축에서 이만큼 안쪽. 깊을수록 꼬리가 길어져
+STOP_DEPTH = 4.4                               # 꼬리 멈춤면이 닿는 홈 바닥: 축에서 이만큼 안쪽. 깊을수록 꼬리가 길어져
                                                # 축에서 먼 곳에서 멈추므로 멈춤면과 핀에 걸리는 힘이 작다 (2.0이면 2배)
-STOP_RELIEF = 3.0                              # 축에서 이 거리 안쪽은 바닥을 0.3 더 파서 멈춤면이 먼 쪽(3~6.6mm)에서만 닿게
+STOP_RELIEF = 3.0                              # 축에서 이 거리 안쪽은 바닥을 0.2 더 파서 멈춤면이 먼 쪽(3mm 바깥)에서만 닿게
 BAY_CLR = 0.3                                  # 다리 홈 옆 틈
 FINGER = 8.0                                   # 다리 끝 너머 손톱 홈 길이
-FINGER_D = 3.4                                 # 손톱 홈 깊이 (다리 밑면보다 1.2 깊어 손톱이 다리 끝 밑으로 들어감)
+FINGER_D = 4.0                                 # 손톱 홈 깊이: 다리 홈(2.8)보다 1.2 깊고, 다리 끝 2mm 밑부터 시작해 손톱이 다리 끝 밑으로 들어감
 TT_R, TT_CLR, TT_WALL = 15.0, 0.25, 1.6        # 돌림판 반지름, 둘레 틈, 뒷판 쪽 통 벽
-TT_TOP = 0.1                                   # 돌림판 윗면이 뒷면보다 들어간 깊이
-TT_MAG_R = 9.0                                 # 돌림판 자석 자리 (가운데에서). 뒷판 쪽 4개도 같은 반지름에 90°마다
+TT_TOP = 0.2                                   # 돌림판 윗면이 뒷면보다 들어간 깊이 (출력 높이 7.2, 층 경계)
+TT_MAG_R = 8.6                                 # 돌림판 자석 자리 (가운데에서). 뒷판 쪽 3개도 같은 반지름. 돌림판 테두리까지 벽 1.2
 TT_SKIN = 0.8                                  # 돌림판 자석, 통 바닥 자석 앞 막. 허공에 실을 걸쳐 뽑는 막이라 0.5보다 두껍게
-TT_T = AX_D + SLOT_D + TT_SKIN + MAG_T         # 돌림판 두께 7.3 (자석은 바닥과 같은 높이)
-TT_FLOOR = DEPTH - TT_T - 0.2                  # 돌림판 통 바닥 (Z)
-TT_BOTTOM = TT_FLOOR - TT_SKIN - MAG_T         # 통 아래 끝 (Z) 5.41
+TT_T = AX_D + SLOT_D + TT_SKIN + MAG_H         # 뒷면에서 돌림판 바닥까지 7.4 (돌림판 높이는 TT_TOP을 빼 7.2).
+                                               # 출력 높이: 홈 바닥 3.4, 멈춤 바닥 1.0 (모두 층 경계)
+TT_MAG_DEEP = 0.2                              # 돌림판 자석 홈만 0.2 더 깊게 (2.8): 홈 천장이 건너 뽑혀 처져도 자석이 바닥 밖으로 안 나옴.
+                                               # 자석 위 막은 0.6, 다리 자석과 틈 0.9
+TT_FLOOR = DEPTH - TT_T - 0.2                  # 돌림판 통 바닥 (Z). 뒷판 출력 높이 7.6, 통 자석 홈 바닥 8.4, 통 끝 11.0
+TT_BOTTOM = TT_FLOOR - TT_SKIN - MAG_H         # 통 아래 끝 (Z) 5.21
 TT_CHAMFER = 0.5                               # 돌림판 자리 입구 모따기 (첫 층 퍼짐에 돌림판이 걸리지 않게)
+GROOVE_CHAMFER = 0.3                           # 다리 홈, 손톱 홈 입구 모따기 (같은 이유로 다리가 걸리지 않게)
 # 다리를 접는 방향 (설계 좌표 각도): 보관 +X, 가로로 세울 때 -Y, 세로로 세울 때 -X
 DIR_STOW, DIR_LAND, DIR_PORT = 0.0, -90.0, 180.0
 
@@ -144,11 +152,13 @@ def cavity_cs(shrink=0.0):
 
 def screw_posts():
     """패널 뒤 벽에 붙은 까치발 기둥. 아랫면은 벽 쪽에서 45°로 올라와 서포트가 필요 없다."""
-    wall_ring = extrude(rrect(W, H, CORNER_R, 0, CY), RIM_TOP, RIM_TOP + 0.01) - extrude(cavity_cs(), RIM_TOP - 1, RIM_TOP + 1)
+    # 아랫면은 패널 뒷면보다 0.4 위에서 시작: 모서리의 평평한 삼각형이 건너 뽑히며 처져도 패널 모서리를 누르지 않게
+    z0 = RIM_TOP + 0.4
+    wall_ring = extrude(rrect(W, H, CORNER_R, 0, CY), z0, z0 + 0.01) - extrude(cavity_cs(), z0 - 1, z0 + 1)
     posts = []
     for x, y in SCREW_POS:
-        z1 = RIM_TOP + CORBEL_H
-        foot = wall_ring ^ cyl_z(x, y, RIM_TOP - 1, RIM_TOP + 1, POST_R + 3.0)
+        z1 = z0 + CORBEL_H
+        foot = wall_ring ^ cyl_z(x, y, z0 - 1, z0 + 1, POST_R + 3.0)
         corbel = Manifold.batch_hull([cyl_z(x, y, z1, z1 + 0.01, POST_R), foot])
         posts.append(corbel + cyl_z(x, y, z1, FRAME_D, POST_R))
     return union(posts)
@@ -176,7 +186,9 @@ def front_frame():
 
     top = BOARD_Z + BOARD_T
     for name, bx, w_, h_, dz in EDGE_PARTS:
-        cs = roofed_rect(w_ + 0.4, h_ + 0.4, up=(0, 1), cx=BX0 + bx, cy=top + dz)
+        # 키 구멍은 지붕을 1.0까지만 올려 위 살 1.05를 남김 (1.5면 0.55)
+        cs = roofed_rect(w_ + 0.4, h_ + 0.4, up=(0, 1), cx=BX0 + bx, cy=top + dz,
+                         roof_max=1.0 if name.startswith("key") else 1.5)
         cuts.append(along_y(cs, Y_BOT - 1, IN_BOT + 1))
     zc = top + USB_DZ
     cuts.append(box(BX0 + USB_BX - USB_W / 2, Y_BOT - 1, zc - USB_H / 2,
@@ -259,8 +271,8 @@ def plate_solid():
     # 다리 홈 바닥 보강 (홈 깊이 2.8이라 판이 0.2만 남아서 안쪽에 1.0 덧댐, 바닥 1.2)
     hw = LEG_W / 2 + BAY_CLR + 1.2
     plate = plate + box(sx, sy - hw, FRAME_D - 1.0, sx + LEG_L + FINGER + 1.2, sy + hw, FRAME_D + EPS)
-    # 손톱 홈이 깊은 자리는 덧댐을 1.6으로 (남는 막 1.2)
-    plate = plate + box(sx + LEG_L - 1, sy - hw, FRAME_D - 1.6, sx + LEG_L + FINGER + 1.2, sy + hw, FRAME_D + EPS)
+    # 손톱 홈이 깊은 자리는 덧댐을 2.2로 (남는 막 1.2)
+    plate = plate + box(sx + LEG_L - 3, sy - hw, FRAME_D - 2.2, sx + LEG_L + FINGER + 1.2, sy + hw, FRAME_D + EPS)
     # USB-C 받침턱: 플러그를 꽂을 때 보드가 위로 밀리지 않게 보드 위 변 바로 뒤에서 받는다 (틈 0.25)
     ux = BX0 + USB_BX
     plate = plate + box(ux - 4, BY0 + BOARD_H + 0.25, BOARD_Z + 0.3, ux + 4, sy - ro + 1, FRAME_D + EPS)
@@ -269,7 +281,8 @@ def plate_solid():
 
 def plate_cuts():
     """돌림판 자리, 다리 홈, 손톱 홈, 통 바닥 자석 3개 (접는 쪽, 가로, 세로).
-    뒤집은 가로(+90°, 버튼이 위)로는 6°밖에 안 기울어 앞으로 넘어지므로 그 자리에는 자석을 두지 않는다."""
+    뒤집은 가로(+90°, 버튼이 위)로는 약 10°로 얕게 서고, 그 근처(55~125°)에서는 통 자석이 돌림판 자석을 밀어내므로
+    그쪽으로는 세우지 않는다 (자석을 넣으면 얕게 서는 자리에 딸깍이 생겨 권하지 않음)."""
     sx, sy = SPOT
     # 다리 밑 0.6 여유: 자석이 돌림판을 0.2 끌어내리고 핀 구멍 여유만큼 경첩이 더 내려가도
     # 접은 다리가 홈 바닥(통 가장자리)을 받침점 삼아 끝이 들리지 않게. 출력 높이 2.8은 층 경계
@@ -278,15 +291,20 @@ def plate_cuts():
     ro = TT_R + TT_CLR
     end = sx + LEG_L + FINGER - hw
     finger = (box(sx, sy - hw, DEPTH - FINGER_D, end, sy + hw, DEPTH + EPS)
-              + cyl_z(end, sy, DEPTH - FINGER_D, DEPTH + EPS, hw)) ^ box(sx + LEG_L + 0.5, -H, 0, W, H, DEPTH + 1)
+              + cyl_z(end, sy, DEPTH - FINGER_D, DEPTH + EPS, hw)) ^ box(sx + LEG_L - 2, -H, 0, W, H, DEPTH + 1)
+    g = GROOVE_CHAMFER
+    mouth = Manifold.batch_hull([box(sx, sy - hw, DEPTH - g, end, sy + hw, DEPTH - g + 0.01),
+                                 cyl_z(end, sy, DEPTH - g, DEPTH - g + 0.01, hw),
+                                 box(sx, sy - hw - g - EPS, DEPTH, end, sy + hw + g + EPS, DEPTH + EPS),
+                                 cyl_z(end, sy, DEPTH, DEPTH + EPS, hw + g + EPS)])
     cuts = [cyl_z(sx, sy, TT_FLOOR, DEPTH + EPS, ro),
             cyl_z(sx, sy, DEPTH - TT_CHAMFER, DEPTH + EPS, ro, ro + TT_CHAMFER + EPS),
             box(sx, sy - hw, DEPTH - depth, end, sy + hw, DEPTH + EPS),
-            cyl_z(end, sy, DEPTH - depth, DEPTH + EPS, hw), finger]
+            cyl_z(end, sy, DEPTH - depth, DEPTH + EPS, hw), finger, mouth]
     for deg in (DIR_STOW, DIR_LAND, DIR_PORT):
         a = math.radians(deg)
         cuts.append(cyl_z(sx + TT_MAG_R * math.cos(a), sy + TT_MAG_R * math.sin(a),
-                          TT_BOTTOM - EPS, TT_FLOOR - TT_SKIN, MAG_D / 2 + MAG_CLR))
+                          TT_BOTTOM - EPS, TT_FLOOR - TT_SKIN, MAG_D / 2 + MAG_CLR))   # 깊이 MAG_H
     return union(cuts)
 
 
@@ -344,7 +362,7 @@ def tail_cs(stop):
 
 
 def pin_hole_cs(dia, up):
-    """핀 구멍 단면. 출력할 때 위쪽 지붕 끝을 반지름의 1.25배에서 평평하게 잘라 그 위 살을 0.6mm 넘게 남긴다
+    """핀 구멍 단면. 출력할 때 위쪽 지붕 끝을 반지름의 1.25배에서 평평하게 잘라 그 위 살을 남긴다 (다리 0.55, 돌림판 0.55)
     (자른 폭은 0.3mm라 그냥 건너 뽑힌다)."""
     r = dia / 2
     return teardrop_cs(r, up=(0.0, up), cx=0.0, cy=-AX_D) ^ rect(-5.0, -AX_D - 1.25 * r, 5.0, -AX_D + 1.25 * r)
@@ -357,10 +375,10 @@ def leg(stop):
           + circle(KN_R, 0.0, -AX_D) + tail_cs(stop))
     cs = cs - pin_hole_cs(PIN_HOLE_LEG, -1.0)       # 바깥면을 바닥에 두고 뽑음
     body = along_y(cs, -LEG_W / 2, LEG_W / 2)
-    # 다리 잠금 자석: 접으면 돌림판 자석 바로 위에 오는 혹 (홈 바닥과 0.2 띄움). 혹 밑에서 넣고 바깥 막 1.1
+    # 다리 잠금 자석: 접으면 돌림판 자석 바로 위에 오는 혹 (홈 바닥과 0.2 띄움). 혹 밑에서 넣고 바깥 막 1.0
     zb, zl = -AX_D - SLOT_D + 0.2, -LEG_REC - LEG_T
     boss = cyl_z(TT_MAG_R, 0, zb, zl + EPS, MAG_D / 2 + MAG_CLR + 0.8)
-    pocket = cyl_z(TT_MAG_R, 0, zb - EPS, zb + MAG_T, MAG_D / 2 + MAG_CLR)   # 깊이 딱 2.5: 자석이 돌림판 쪽에 붙어 있게
+    pocket = cyl_z(TT_MAG_R, 0, zb - EPS, zb + MAG_H, MAG_D / 2 + MAG_CLR)   # 깊이 2.6 (출력 높이 1.0)
     return body + boss - pocket
 
 
@@ -385,9 +403,11 @@ def turntable(stop):
     floor = -AX_D - STOP_DEPTH
     slot = union([box(-0.5, -slot_w, -AX_D - SLOT_D, TT_R + 1, slot_w, 1.0),
                   box(-tail_reach(stop) - 0.4, -slot_w, floor, 0.5, slot_w, 1.0),
-                  box(-STOP_RELIEF, -slot_w, floor - 0.3, 0.5, slot_w, 1.0)])
+                  box(-STOP_RELIEF, -slot_w, floor - 0.2, 0.5, slot_w, 1.0)])
     pin = along_y(pin_hole_cs(PIN_HOLE_TT, 1.0), -TT_R - 1, TT_R + 1)
-    mag = cyl_z(TT_MAG_R, 0, -TT_T - EPS, -TT_T + MAG_T, MAG_D / 2 + MAG_CLR)
+    r = MAG_D / 2 + MAG_CLR
+    mag = (cyl_z(TT_MAG_R, 0, -TT_T - EPS, -TT_T + MAG_H + TT_MAG_DEEP, r)
+           + cyl_z(TT_MAG_R, 0, -TT_T - EPS, -TT_T + 0.2, r + 0.2 + EPS, r))   # 입구 0.2 모따기 (첫 층 퍼짐)
     return disc - slot - pin - mag
 
 
@@ -421,10 +441,15 @@ def dummies():
             "배터리": battery, "FPC 연결 부품": conn}
 
 
+# 무게 중심 어림 (설계 좌표). 패널 45g, EN04 12g, 배터리 28g, 자석 16g, 나사와 테이프 6g, 앞틀, 뒷판은 부피의 85% 가정.
+# 배터리와 보드 때문에 가운데보다 아래, 배터리 쪽에 있다
+COM = (4.0, -8.5, 9.0)
+
+
 def margins(portrait, foot):
-    """넘어지지 않는 여유: 무게 중심(기기 가운데)에서 받치는 삼각형 변까지 가장 짧은 거리."""
+    """넘어지지 않는 여유: 무게 중심(COM)에서 받치는 삼각형 변까지 가장 짧은 거리."""
     R = np.array(standing(portrait), float)
-    com = R[:, :3] @ np.array([0, CY, DEPTH / 2]) + R[:, 3]
+    com = R[:, :3] @ np.array(COM) + R[:, 3]
     half = (H if portrait else W) / 2
     lat = CY if portrait else 0.0
     tri = [np.array([lat - half, 0.0]), np.array([lat + half, 0.0]), foot]
