@@ -6,7 +6,8 @@
 - 다리 칸 대신 뒷면에 돌림판(s5_turntable)과 다리(s3_leg)가 있다. 다리는 뒷판 홈에 납작하게 접혀 들어가
   뒷면이 평평하고, 문에 붙일 때도 떼지 않는다. 세울 때는 다리를 펴고(46.6°에서 멈춤) 돌림판째 돌려
   아래(가로) 또는 보드 쪽 변(세로)을 향하게 한다. 돌림판은 두 아래 변에서 똑같이 66mm라 가로, 세로 모두 20°로 선다.
-  돌림판은 자석 한 쌍이 뒷판 쪽으로 당겨 잡고, 뒷판 쪽 자석 4개가 90°마다 딸깍 맞는 자리를 만든다.
+  돌림판은 자석 한 쌍이 뒷판 쪽으로 당겨 잡고, 뒷판 쪽 자석 3개가 접는 쪽, 가로, 세로 자리에서 딸깍 맞게 한다.
+  다리 꼬리는 돌림판 깊이 들어가 축에서 3~6.5mm 떨어진 곳에서 멈춘다 (지렛대가 길어 멈춤면과 핀에 걸리는 힘이 작다).
 - 자석은 실물 두께 2.5mm. 뒷판 = 자석 2.5 + 바깥 막 0.5 = 3.0mm.
 - 보드 부품 끝과 뒷판 사이 여유 1.0mm, 보드 밑 연결 부품(2.1mm)과 보드 사이 여유 0.9mm.
 - 패널 옆에 턱이 없어 보드를 앞틀 기둥에 나사로 고정할 수 없다. 뒷판의 핀 두 개가 보드 왼쪽 두 구멍에 들어가 잡고,
@@ -107,20 +108,23 @@ PIN_POST_R, PIN_R, PIN_LEN, PIN_PRESS = 2.2, 0.85, 2.0, 0.2
 # ───────────── 돌림판과 접는 다리 ─────────────
 # 돌림판 자기 좌표: 가운데가 원점, 뒷면이 z=0, z+가 바깥. x+가 다리를 접는 방향, y는 다리 폭 방향.
 SPOT_D = 66.0                                  # 두 아래 변에서 돌림판 가운데까지
-SPOT = (-W / 2 + SPOT_D, Y_BOT + SPOT_D)       # (-21.7, 4.8). 보드 위 변과 2.8mm 띄움
+SPOT = (-W / 2 + SPOT_D, Y_BOT + SPOT_D)       # (-21.7, 4.8). 통이 보드 위 변과 2.7mm 떨어짐
 TILT = 20.0                                    # 뒤로 기우는 각도
 LEG_L, LEG_W, LEG_T = 70.0, 14.0, 2.0          # 경첩 축에서 다리 끝까지, 폭, 두께
 LEG_REC = 0.2                                  # 접었을 때 다리 바깥면이 뒷면보다 들어간 깊이
 AX_D = 2.0                                     # 경첩 축 깊이 (뒷면에서)
 KN_R = 1.7                                     # 경첩 마디 반지름
 PIN_HOLE_LEG, PIN_HOLE_TT = 1.8, 1.9           # 1.75mm 필라멘트 핀 구멍 (다리는 빡빡하게)
-STOP_DEPTH = 2.0                               # 다리 꼬리 멈춤면이 닿는 홈 바닥: 축에서 이만큼 안쪽
+SLOT_D = 2.0                                   # 다리 몸통 쪽 홈 바닥: 축에서 이만큼 안쪽 (그 밑에 돌림판 자석)
+STOP_DEPTH = 4.3                               # 꼬리 멈춤면이 닿는 홈 바닥: 축에서 이만큼 안쪽. 깊을수록 꼬리가 길어져
+                                               # 축에서 먼 곳에서 멈추므로 멈춤면과 핀에 걸리는 힘이 작다 (2.0이면 2배)
+STOP_RELIEF = 3.0                              # 축에서 이 거리 안쪽은 바닥을 0.3 더 파서 멈춤면이 먼 쪽(3~6.5mm)에서만 닿게
 BAY_CLR = 0.3                                  # 다리 홈 옆 틈
 FINGER = 8.0                                   # 다리 끝 너머 손톱 홈 길이
 TT_R, TT_CLR, TT_WALL = 15.0, 0.25, 1.6        # 돌림판 반지름, 둘레 틈, 뒷판 쪽 통 벽
 TT_TOP = 0.1                                   # 돌림판 윗면이 뒷면보다 들어간 깊이
 TT_MAG_R = 9.0                                 # 돌림판 자석 자리 (가운데에서). 뒷판 쪽 4개도 같은 반지름에 90°마다
-TT_T = AX_D + STOP_DEPTH + 0.6 + MAG_T + 0.2   # 돌림판 두께 7.3
+TT_T = AX_D + SLOT_D + 0.6 + MAG_T + 0.2       # 돌림판 두께 7.3
 TT_FLOOR = DEPTH - TT_T - 0.2                  # 돌림판 통 바닥 (Z)
 TT_BOTTOM = TT_FLOOR - MAG_SKIN - MAG_T        # 통 아래 끝 (Z) 5.71
 # 다리를 접는 방향 (설계 좌표 각도): 보관 +X, 가로로 세울 때 -Y, 세로로 세울 때 -X
@@ -243,7 +247,7 @@ def plate_solid():
              - box(xl - 3, yt2 - WIRE_GAP, z_fence - 1, xl + WIRE_GAP, yt2 + 3, FRAME_D + 1))
     plate = plate + fence
 
-    # 돌림판 통: 뒷판 안쪽으로 나온 원통 (보드 위 변과 2.8mm, 부품 상자와 8mm 떨어짐)
+    # 돌림판 통: 뒷판 안쪽으로 나온 원통 (보드 위 변과 2.7mm, 부품 상자와 7.7mm 떨어짐)
     sx, sy = SPOT
     ro = TT_R + TT_CLR + TT_WALL
     plate = plate + cyl_z(sx, sy, TT_BOTTOM, FRAME_D + EPS, ro)
@@ -257,15 +261,16 @@ def plate_solid():
 
 
 def plate_cuts():
-    """돌림판 자리, 다리 홈, 손톱 홈, 통 바닥 자석 4개."""
+    """돌림판 자리, 다리 홈, 손톱 홈, 통 바닥 자석 3개 (접는 쪽, 가로, 세로).
+    뒤집은 가로(+90°, 버튼이 위)로는 6°밖에 안 기울어 앞으로 넘어지므로 그 자리에는 자석을 두지 않는다."""
     sx, sy = SPOT
     depth = LEG_REC + LEG_T + 0.2
     hw = LEG_W / 2 + BAY_CLR
     cuts = [cyl_z(sx, sy, TT_FLOOR, DEPTH + EPS, TT_R + TT_CLR),
             box(sx, sy - hw, DEPTH - depth, sx + LEG_L + FINGER - hw, sy + hw, DEPTH + EPS),
             cyl_z(sx + LEG_L + FINGER - hw, sy, DEPTH - depth, DEPTH + EPS, hw)]
-    for k in range(4):
-        a = math.radians(90 * k)
+    for deg in (DIR_STOW, DIR_LAND, DIR_PORT):
+        a = math.radians(deg)
         cuts.append(cyl_z(sx + TT_MAG_R * math.cos(a), sy + TT_MAG_R * math.sin(a),
                           TT_BOTTOM - EPS, TT_FLOOR - MAG_SKIN, MAG_D / 2 + MAG_CLR))
     return union(cuts)
@@ -321,7 +326,7 @@ def tail_cs(stop):
     def ccw(pts):
         area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, pts[1:] + pts[:1]))
         return pts if area > 0 else pts[::-1]
-    return rect(-8.0, -AX_D - KN_R, 0.0, -LEG_REC) ^ poly(ccw(half)) ^ poly(ccw(keep))
+    return rect(-12.0, -AX_D - KN_R, 0.0, -LEG_REC) ^ poly(ccw(half)) ^ poly(ccw(keep))
 
 
 def leg(stop):
@@ -346,10 +351,14 @@ def tail_reach(stop):
 
 
 def turntable(stop):
-    """돌림판 (자기 좌표). 바닥에 자석 하나 (안쪽에서 넣음), 가운데로 다리 홈과 핀 구멍."""
+    """돌림판 (자기 좌표). 바닥에 자석 하나 (바닥에서 넣음), 가운데로 다리 홈과 핀 구멍.
+    홈 바닥은 다리 몸통 쪽(x+, 밑에 자석)은 축에서 SLOT_D, 꼬리 쪽(x-)은 STOP_DEPTH로 깊다."""
     disc = cyl_z(0, 0, -TT_T, -TT_TOP, TT_R)
     slot_w = LEG_W / 2 + BAY_CLR
-    slot = box(-tail_reach(stop) - 0.4, -slot_w, -AX_D - STOP_DEPTH, TT_R + 1, slot_w, 1.0)
+    floor = -AX_D - STOP_DEPTH
+    slot = union([box(-0.5, -slot_w, -AX_D - SLOT_D, TT_R + 1, slot_w, 1.0),
+                  box(-tail_reach(stop) - 0.4, -slot_w, floor, 0.5, slot_w, 1.0),
+                  box(-STOP_RELIEF, -slot_w, floor - 0.3, 0.5, slot_w, 1.0)])
     pin = along_y(teardrop_cs(PIN_HOLE_TT / 2, up=(0.0, 1.0), cx=0.0, cy=-AX_D), -TT_R - 1, TT_R + 1)
     mag = cyl_z(TT_MAG_R, 0, -TT_T - EPS, -TT_T + MAG_T + 0.2, MAG_D / 2 + MAG_CLR)
     return disc - slot - pin - mag
@@ -415,6 +424,9 @@ def main():
         "s4_button_cap_x3": union([cap.translate((i * 10.0, 0, 0)) for i in range(3)]),
         "s5_turntable": tt,                                            # 자석 넣는 면이 바닥
         "s0_test_bottom_left": phys(frame ^ box(-W / 2 - 1, Y_BOT - 1, -1, -10, Y_BOT + 14, FRAME_D + 1)),
+        # 뒷판 돌림판 자리만 떼어 낸 시험 조각: 천장(지름 30.5 허공 다리) 처짐, 경첩, 멈춤, 딸깍을 먼저 본다
+        "s6_test_turntable": phys(plate ^ box(SPOT[0] - 20, SPOT[1] - 20, 0, SPOT[0] + 24, SPOT[1] + 20,
+                                              DEPTH + 1)).rotate((0, 180, 0)),
     }
     for name, m in parts.items():
         m = to_bed(m)
@@ -438,6 +450,12 @@ def main():
     rows = [(a, round(overlap_volume(lg.transform(tt_place(DIR_STOW, a)), disc), 3))
             for a in (0, 15, 30, 40, round(stop - 1, 1), round(stop + 2, 1), round(stop + 5, 1))]
     print("  편 각도별 다리 × 돌림판 (각도, mm³):", rows)
+    rows = [(a, round(overlap_volume(lg.transform(tt_place(DIR_STOW, a)), plate), 3)) for a in (5, 15, 30, 40, round(stop, 1))]
+    print("  편 각도별 다리 × 뒷판 (각도, mm³):", rows)
+    t = math.radians(stop)
+    face = [(x * math.cos(t) - (z + AX_D) * math.sin(t)) for x, z in tail_cs(stop).to_polygons()[0]
+            if abs(x * math.sin(t) + (z + AX_D) * math.cos(t) + STOP_DEPTH) < 1e-6]
+    print(f"  멈춤면이 바닥에 닿는 곳: 축에서 {STOP_RELIEF:.1f}~{-min(face):.1f} mm (꼬리 길이 {tail_reach(stop):.1f})")
     parts_top = BOARD_Z + BOARD_T + PARTS_H
     print(f"  보드 부품 끝 → 뒷판 안쪽: {FRAME_D - parts_top:.2f} mm, 연결 부품 → 보드: {BOARD_Z - FRONT_T - PANEL_T - CONN_T:.2f} mm")
 
