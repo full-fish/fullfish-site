@@ -1,14 +1,16 @@
-"""기기 A 얇은 판: 테두리와 두께를 줄인 판 + 자석으로 붙였다 떼는 받침.
+"""기기 A 얇은 판: 테두리와 두께를 줄인 판 + 뒷면에 접혀 들어가는 다리.
 
 기존 판(device_a.py)과 달라진 점
 - 바깥 크기 186 × 128 × 18 → 175.4 × 119.4 × 16.2. 케이스가 패널보다 한쪽 2.6mm(여유 0.4 + 벽 2.2)만 크다.
   아래쪽만 패널 선(FPC)이 꺾여 나갈 3mm를 더 둔다.
-- 접는 다리와 다리 칸을 없애고, 뒷면 한 자리에 자석으로 붙는 받침(s3_stand)을 따로 둔다.
-  받침 자리는 가로로 세울 때 아래 변과 세로로 세울 때 아래 변(보드 쪽 변) 양쪽에서 똑같이 60mm라서,
-  받침을 90° 돌려 붙이면 가로, 세로 모두 같은 20°로 선다. 자석끼리 붙는다 (철판 없음).
+- 다리 칸 대신 뒷면에 돌림판(s5_turntable)과 다리(s3_leg)가 있다. 다리는 뒷판 홈에 납작하게 접혀 들어가
+  뒷면이 평평하고, 문에 붙일 때도 떼지 않는다. 세울 때는 다리를 펴고(46.6°에서 멈춤) 돌림판째 돌려
+  아래(가로) 또는 보드 쪽 변(세로)을 향하게 한다. 돌림판은 두 아래 변에서 똑같이 66mm라 가로, 세로 모두 20°로 선다.
+  돌림판은 자석 한 쌍이 뒷판 쪽으로 당겨 잡고, 뒷판 쪽 자석 4개가 90°마다 딸깍 맞는 자리를 만든다.
 - 자석은 실물 두께 2.5mm. 뒷판 = 자석 2.5 + 바깥 막 0.5 = 3.0mm.
 - 보드 부품 끝과 뒷판 사이 여유 1.0mm, 보드 밑 연결 부품(2.1mm)과 보드 사이 여유 0.9mm.
-- 패널 옆에 턱이 없어 보드를 앞틀 기둥에 나사로 고정할 수 없다. 뒷판의 핀 두 개가 보드 왼쪽 두 구멍에 들어가 잡는다.
+- 패널 옆에 턱이 없어 보드를 앞틀 기둥에 나사로 고정할 수 없다. 뒷판의 핀 두 개가 보드 왼쪽 두 구멍에 들어가 잡고,
+  USB-C를 꽂을 때 미는 힘은 보드 위 변 뒤의 턱이 받는다.
 - 뒷판 나사 기둥은 패널 뒤 벽에 붙은 까치발 모양 (서포트 없이 뽑힌다).
 
 설계 좌표: 기존 판과 같다. 앞에서 봤을 때 X 오른쪽, Y 위, Z 뒤쪽. 앞면이 Z=0, 뒷면이 Z=DEPTH.
@@ -19,6 +21,7 @@
 import math
 from pathlib import Path
 
+import numpy as np
 from manifold3d import Manifold
 
 from cadlib import (EPS, along_x, along_y, box, check, circle, cyl_z, extrude,
@@ -101,18 +104,27 @@ SCREW_D, HEAD_D, HEAD_DEPTH = 2.4, 4.4, 1.8
 # 보드 핀: 뒷판에서 내려와 보드 왼쪽 두 구멍에 들어간다
 PIN_POST_R, PIN_R, PIN_LEN, PIN_PRESS = 2.2, 0.85, 2.0, 0.2
 
-# ───────────── 받침 ─────────────
-SPOT_D = 60.0                                  # 두 아래 변에서 받침 가운데까지
-SPOT = (-W / 2 + SPOT_D, Y_BOT + SPOT_D)       # (-27.7, -1.2)
-SPOT_MAG_R = 16.0                              # 자석 4개를 대각선에 (90° 돌려도 겹친다)
-SPOT_MAGS = [(sx * SPOT_MAG_R / math.sqrt(2), sy * SPOT_MAG_R / math.sqrt(2))
-             for sx in (-1, 1) for sy in (-1, 1)]
-STAND_R = 28.0                                 # 받침 판 지름 56
-STAND_T = 3.5                                  # 판 두께 (기기 쪽 막 0.5 + 자석 홈 3.0, 자석은 뒤에서 넣음)
+# ───────────── 돌림판과 접는 다리 ─────────────
+# 돌림판 자기 좌표: 가운데가 원점, 뒷면이 z=0, z+가 바깥. x+가 다리를 접는 방향, y는 다리 폭 방향.
+SPOT_D = 66.0                                  # 두 아래 변에서 돌림판 가운데까지
+SPOT = (-W / 2 + SPOT_D, Y_BOT + SPOT_D)       # (-21.7, 4.8). 보드 위 변과 2.8mm 띄움
 TILT = 20.0                                    # 뒤로 기우는 각도
-FOOT_BACK, FOOT_R = 45.0, 3.0                  # 발 가운데: 기기 뒤 모서리에서 45mm 뒤, 반지름 3
-FIN_W = 12.0
-FIN_TOP_V, FIN_BOT_V = -8.0, -26.0             # 지느러미가 판에 붙는 범위 (받침 가운데 기준)
+LEG_L, LEG_W, LEG_T = 70.0, 14.0, 2.0          # 경첩 축에서 다리 끝까지, 폭, 두께
+LEG_REC = 0.2                                  # 접었을 때 다리 바깥면이 뒷면보다 들어간 깊이
+AX_D = 2.0                                     # 경첩 축 깊이 (뒷면에서)
+KN_R = 1.7                                     # 경첩 마디 반지름
+PIN_HOLE_LEG, PIN_HOLE_TT = 1.8, 1.9           # 1.75mm 필라멘트 핀 구멍 (다리는 빡빡하게)
+STOP_DEPTH = 2.0                               # 다리 꼬리 멈춤면이 닿는 홈 바닥: 축에서 이만큼 안쪽
+BAY_CLR = 0.3                                  # 다리 홈 옆 틈
+FINGER = 8.0                                   # 다리 끝 너머 손톱 홈 길이
+TT_R, TT_CLR, TT_WALL = 15.0, 0.25, 1.6        # 돌림판 반지름, 둘레 틈, 뒷판 쪽 통 벽
+TT_TOP = 0.1                                   # 돌림판 윗면이 뒷면보다 들어간 깊이
+TT_MAG_R = 9.0                                 # 돌림판 자석 자리 (가운데에서). 뒷판 쪽 4개도 같은 반지름에 90°마다
+TT_T = AX_D + STOP_DEPTH + 0.6 + MAG_T + 0.2   # 돌림판 두께 7.3
+TT_FLOOR = DEPTH - TT_T - 0.2                  # 돌림판 통 바닥 (Z)
+TT_BOTTOM = TT_FLOOR - MAG_SKIN - MAG_T        # 통 아래 끝 (Z) 5.71
+# 다리를 접는 방향 (설계 좌표 각도): 보관 +X, 가로로 세울 때 -Y, 세로로 세울 때 -X
+DIR_STOW, DIR_LAND, DIR_PORT = 0.0, -90.0, 180.0
 
 
 # ═════════════ 앞틀 ═════════════
@@ -186,10 +198,17 @@ def labels():
 
 # ═════════════ 뒷판 ═════════════
 def mag_holes():
-    """자석 홈 (안쪽에서 열림, 바깥에 0.5mm 막): 문 자석 6 + 받침 자리 4."""
-    sx, sy = SPOT
-    return union([cyl_z(x, y, FRAME_D - 1.6, DEPTH - MAG_SKIN, MAG_D / 2 + MAG_CLR)
-                  for x, y in MAG_POS + [(sx + u, sy + v) for u, v in SPOT_MAGS]])
+    """문 자석 홈 6개 (안쪽에서 열림, 바깥에 0.5mm 막)."""
+    return union([cyl_z(x, y, FRAME_D - 1.6, DEPTH - MAG_SKIN, MAG_D / 2 + MAG_CLR) for x, y in MAG_POS])
+
+
+def tt_place(deg, theta=0.0):
+    """돌림판 자기 좌표 → 설계 좌표. deg: 접는 방향 각도, theta: 다리를 편 각도 (다리에만 씀)."""
+    a, t = math.radians(deg), math.radians(theta)
+    ca, sa, ct, st = math.cos(a), math.sin(a), math.cos(t), math.sin(t)
+    hinge = np.array([[ct, 0, -st, -st * AX_D], [0, 1, 0, 0], [st, 0, ct, ct * AX_D - AX_D]])
+    place = np.array([[ca, -sa, 0, SPOT[0]], [sa, ca, 0, SPOT[1]], [0, 0, 1, DEPTH]])
+    return np.hstack([place[:, :3] @ hinge[:, :3], (place[:, :3] @ hinge[:, 3] + place[:, 3])[:, None]])
 
 
 def plate_solid():
@@ -222,11 +241,38 @@ def plate_solid():
     fence = (extrude(rrect(bw + 2 * FENCE_T, bh + 2 * FENCE_T, 1.5, BAT_CX, BAT_CY), z_fence, FRAME_D + EPS)
              - extrude(rrect(bw, bh, 0.5, BAT_CX, BAT_CY), z_fence - 1, FRAME_D + 1)
              - box(xl - 3, yt2 - WIRE_GAP, z_fence - 1, xl + WIRE_GAP, yt2 + 3, FRAME_D + 1))
-    return plate + fence
+    plate = plate + fence
+
+    # 돌림판 통: 뒷판 안쪽으로 나온 원통 (보드 위 변과 2.8mm, 부품 상자와 8mm 떨어짐)
+    sx, sy = SPOT
+    ro = TT_R + TT_CLR + TT_WALL
+    plate = plate + cyl_z(sx, sy, TT_BOTTOM, FRAME_D + EPS, ro)
+    # 다리 홈 바닥 보강 (홈 깊이 2.4라 판이 0.6만 남아서 안쪽에 0.8 덧댐)
+    hw = LEG_W / 2 + BAY_CLR + 1.2
+    plate = plate + box(sx, sy - hw, FRAME_D - 0.8, sx + LEG_L + FINGER + 1.2, sy + hw, FRAME_D + EPS)
+    # USB-C 받침턱: 플러그를 꽂을 때 보드가 위로 밀리지 않게 보드 위 변 바로 뒤에서 받는다 (틈 0.25)
+    ux = BX0 + USB_BX
+    plate = plate + box(ux - 4, BY0 + BOARD_H + 0.25, BOARD_Z + 0.3, ux + 4, sy - ro + 1, FRAME_D + EPS)
+    return plate
+
+
+def plate_cuts():
+    """돌림판 자리, 다리 홈, 손톱 홈, 통 바닥 자석 4개."""
+    sx, sy = SPOT
+    depth = LEG_REC + LEG_T + 0.2
+    hw = LEG_W / 2 + BAY_CLR
+    cuts = [cyl_z(sx, sy, TT_FLOOR, DEPTH + EPS, TT_R + TT_CLR),
+            box(sx, sy - hw, DEPTH - depth, sx + LEG_L + FINGER - hw, sy + hw, DEPTH + EPS),
+            cyl_z(sx + LEG_L + FINGER - hw, sy, DEPTH - depth, DEPTH + EPS, hw)]
+    for k in range(4):
+        a = math.radians(90 * k)
+        cuts.append(cyl_z(sx + TT_MAG_R * math.cos(a), sy + TT_MAG_R * math.sin(a),
+                          TT_BOTTOM - EPS, TT_FLOOR - MAG_SKIN, MAG_D / 2 + MAG_CLR))
+    return union(cuts)
 
 
 def back_plate():
-    cuts = [mag_holes()]
+    cuts = [mag_holes(), plate_cuts()]
     # USB-C 플러그 몸통 윗단(앞틀 끝보다 0.2mm 높음)이 지나가게 안쪽 면을 0.6mm 판다
     cuts.append(box(BX0 + USB_BX - USB_W / 2, Y_BOT - 1, FRAME_D - EPS,
                     BX0 + USB_BX + USB_W / 2, IN_BOT + 2, FRAME_D + 0.6))
@@ -236,36 +282,77 @@ def back_plate():
     return plate_solid() - union(cuts)
 
 
-# ═════════════ 받침 (자기 좌표: u 옆, v 위, n 기기에서 멀어지는 쪽. 기기에 닿는 면 n=0) ═════════════
-def foot_center():
-    """발 가운데의 받침 좌표 (v, n). 기기는 뒷판 아래 모따기 끝(뒷면에서 1mm 앞)으로 탁자에 선다."""
-    s, c = math.sin(math.radians(TILT)), math.cos(math.radians(TILT))
-    y, z = FOOT_BACK, FOOT_R
-    a = y * s + z * c                 # 뒷면을 따라 아래 변에서 잰 거리
-    n = y * c - z * s - EDGE_CHAMFER  # 뒷면에서 바깥으로 잰 거리
-    return a - SPOT_D, n
+# ═════════════ 접는 다리와 돌림판 ═════════════
+def tip_center(theta, portrait):
+    """다리 끝 둥근 부분 가운데의 세계 좌표 (기기가 TILT만큼 기대 섰을 때)."""
+    deg = DIR_PORT if portrait else DIR_LAND
+    p = tt_place(deg, theta) @ np.array([LEG_L - LEG_T / 2, 0, -LEG_REC - LEG_T / 2, 1.0])
+    R = np.array(standing(portrait), float)
+    return R[:, :3] @ p + R[:, 3]
 
 
-def stand():
-    plate = cyl_z(0, 0, 0, STAND_T, STAND_R)
-    fv, fn = foot_center()
-    fin_cs = (poly([(FIN_BOT_V, STAND_T - 0.5), (FIN_TOP_V, STAND_T - 0.5), (fv, fn)])   # 반시계 방향
-              + circle(FOOT_R, fv, fn))
-    fin = along_x(fin_cs.hull(), -FIN_W / 2, FIN_W / 2)
-    body = plate + fin
-    # 기기 쪽 면에 0.5mm 막을 남기고 뒤에서 넣는다. 붙어 있을 때 기기 자석이 받침 자석을 막 쪽으로 당긴다
-    pockets = union([cyl_z(u, v, MAG_SKIN, STAND_T + EPS, MAG_D / 2 + MAG_CLR) for u, v in SPOT_MAGS])
-    return body - pockets
+def stop_angle(portrait=False):
+    """다리 끝이 탁자에 닿는 편 각도. 다리가 탁자에 수직(TILT)일 때 끝이 가장 낮으니 그보다 벌어진 쪽에서 찾는다."""
+    lo, hi = TILT, 89.0
+    assert tip_center(lo, portrait)[2] < LEG_T / 2, "다리가 짧아 탁자에 닿지 않음"
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        if tip_center(mid, portrait)[2] > LEG_T / 2:
+            hi = mid
+        else:
+            lo = mid
+    return mid
 
 
-def stand_on(portrait):
-    """받침 좌표 → 설계 좌표. 가로: v가 +Y. 세로: 보드 쪽 변(-X)이 아래라 v가 +X."""
-    sx, sy = SPOT
-    if portrait:
-        rows = [[0, 1, 0, sx], [-1, 0, 0, sy], [0, 0, 1, DEPTH]]
-    else:
-        rows = [[1, 0, 0, sx], [0, 1, 0, sy], [0, 0, 1, DEPTH]]
-    return rows
+def tail_cs(stop):
+    """경첩 너머 꼬리. 다리를 stop만큼 펴면 비스듬한 끝면이 돌림판 홈 바닥(축에서 STOP_DEPTH 안쪽)에 평평하게 닿는다."""
+    t = math.radians(stop)
+    nrm = (math.sin(t), math.cos(t))                    # (x, n) 평면에서 멈춤면의 법선
+    along = (math.cos(t), -math.sin(t))
+    p0 = (-STOP_DEPTH * nrm[0], -STOP_DEPTH * nrm[1] - AX_D)
+    big = 30.0
+    half = [(p0[0] - big * along[0], p0[1] - big * along[1]),
+            (p0[0] + big * along[0], p0[1] + big * along[1]),
+            (p0[0] + big * along[0] + big * nrm[0], p0[1] + big * along[1] + big * nrm[1]),
+            (p0[0] - big * along[0] + big * nrm[0], p0[1] - big * along[1] + big * nrm[1])]
+    # 멈춤면 중 펴는 도중 축 바로 아래를 지나는 부분은 바닥을 긁으므로, stop에서 축보다 x- 쪽에 있는 부분만 남긴다
+    keep = [(0.0, -AX_D), (-big * math.sin(t), -AX_D - big * math.cos(t)),
+            (-big, -AX_D - big), (-big, -AX_D + big), (0.0, -AX_D + big)]
+    def ccw(pts):
+        area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, pts[1:] + pts[:1]))
+        return pts if area > 0 else pts[::-1]
+    return rect(-8.0, -AX_D - KN_R, 0.0, -LEG_REC) ^ poly(ccw(half)) ^ poly(ccw(keep))
+
+
+def leg(stop):
+    """다리 (돌림판 자기 좌표, 접힌 모습). 바깥면이 z=-0.2."""
+    zt, zb = -LEG_REC, -LEG_REC - LEG_T
+    cs = (rect(0.0, zb, LEG_L - LEG_T / 2, zt) + circle(LEG_T / 2, LEG_L - LEG_T / 2, (zt + zb) / 2)
+          + circle(KN_R, 0.0, -AX_D) + tail_cs(stop))
+    cs = cs - teardrop_cs(PIN_HOLE_LEG / 2, up=(0.0, -1.0), cx=0.0, cy=-AX_D)   # 바깥면을 바닥에 두고 뽑음
+    return along_y(cs, -LEG_W / 2, LEG_W / 2)
+
+
+def tail_reach(stop):
+    """편 각도 0~stop에서 꼬리가 접는 방향 반대쪽(x-)으로 가장 멀리 가는 거리."""
+    pts = tail_cs(stop).to_polygons()[0]
+    reach = 0.0
+    for k in range(0, 101):
+        t = math.radians(stop * k / 100)
+        for x, z in pts:
+            n = z + AX_D
+            reach = max(reach, -(x * math.cos(t) - n * math.sin(t)))
+    return reach
+
+
+def turntable(stop):
+    """돌림판 (자기 좌표). 바닥에 자석 하나 (안쪽에서 넣음), 가운데로 다리 홈과 핀 구멍."""
+    disc = cyl_z(0, 0, -TT_T, -TT_TOP, TT_R)
+    slot_w = LEG_W / 2 + BAY_CLR
+    slot = box(-tail_reach(stop) - 0.4, -slot_w, -AX_D - STOP_DEPTH, TT_R + 1, slot_w, 1.0)
+    pin = along_y(teardrop_cs(PIN_HOLE_TT / 2, up=(0.0, 1.0), cx=0.0, cy=-AX_D), -TT_R - 1, TT_R + 1)
+    mag = cyl_z(TT_MAG_R, 0, -TT_T - EPS, -TT_T + MAG_T + 0.2, MAG_D / 2 + MAG_CLR)
+    return disc - slot - pin - mag
 
 
 def standing(portrait):
@@ -298,13 +385,10 @@ def dummies():
             "배터리": battery, "FPC 연결 부품": conn}
 
 
-def margins(portrait, dev_world_rows, stand_world_rows, st):
+def margins(portrait, foot):
     """넘어지지 않는 여유: 무게 중심(기기 가운데)에서 받치는 삼각형 변까지 가장 짧은 거리."""
-    import numpy as np
-    R = np.array(dev_world_rows, float)
+    R = np.array(standing(portrait), float)
     com = R[:, :3] @ np.array([0, CY, DEPTH / 2]) + R[:, 3]
-    v = np.asarray(st.transform(np.array(stand_world_rows, float)).to_mesh().vert_properties)[:, :3]
-    foot = v[v[:, 2] < v[:, 2].min() + 0.3][:, :2].mean(0)
     half = (H if portrait else W) / 2
     lat = CY if portrait else 0.0
     tri = [np.array([lat - half, 0.0]), np.array([lat + half, 0.0]), foot]
@@ -312,11 +396,14 @@ def margins(portrait, dev_world_rows, stand_world_rows, st):
         e = b - a
         nrm = np.array([-e[1], e[0]]) / np.linalg.norm(e)
         return abs(np.dot(p - a, nrm))
-    return foot, min(dist(tri[i], tri[(i + 1) % 3], com[:2]) for i in range(3))
+    return min(dist(tri[i], tri[(i + 1) % 3], com[:2]) for i in range(3))
 
 
 def main():
-    frame, plate, st, cap = front_frame(), back_plate(), stand(), button_cap()
+    stop = stop_angle()
+    assert abs(stop - stop_angle(portrait=True)) < 0.01, "가로, 세로 편 각도가 다름 (돌림판 자리 확인)"
+    frame, plate, cap = front_frame(), back_plate(), button_cap()
+    lg, tt = leg(stop), turntable(stop)
 
     def phys(m):            # 설계 좌표(거울상) → 실제 공간
         return m.mirror((1, 0, 0))
@@ -324,8 +411,9 @@ def main():
     parts = {
         "s1_front_frame": phys(frame),                                 # 앞면이 바닥
         "s2_back_plate": phys(plate).rotate((0, 180, 0)),              # 바깥면이 바닥
-        "s3_stand": st,                                                # 기기에 닿는 면이 바닥
+        "s3_leg": lg.rotate((180, 0, 0)),                              # 바깥면이 바닥
         "s4_button_cap_x3": union([cap.translate((i * 10.0, 0, 0)) for i in range(3)]),
+        "s5_turntable": tt,                                            # 자석 넣는 면이 바닥
         "s0_test_bottom_left": phys(frame ^ box(-W / 2 - 1, Y_BOT - 1, -1, -10, Y_BOT + 14, FRAME_D + 1)),
     }
     for name, m in parts.items():
@@ -333,30 +421,40 @@ def main():
         print(check(m, name))
         save_stl(m, OUT / f"{name}.stl")
 
-    print(f"\n바깥 크기 {W:.1f} × {H:.1f} × {DEPTH:.2f} mm, 받침 자리 {SPOT[0]:.1f}, {SPOT[1]:.1f}")
+    print(f"\n바깥 크기 {W:.1f} × {H:.1f} × {DEPTH:.2f} mm, 돌림판 자리 {SPOT[0]:.1f}, {SPOT[1]:.1f}, "
+          f"다리 멈춤 {stop:.1f}°, 핀 길이 {2 * TT_R - 1:.0f} mm")
     print("\n[간섭 검사] 0이면 겹치지 않음 (mm³)")
     print("  앞틀 × 뒷판:", round(overlap_volume(frame, plate), 3))
     for name, d in dummies().items():
         print(f"  {name} × 앞틀: {round(overlap_volume(d, frame), 3)}, × 뒷판: {round(overlap_volume(d, plate), 3)}")
     inner_bits = plate_solid() ^ box(-W, -H, 0, W, H, FRAME_D)   # 뒷판 안쪽으로 나온 울타리, 핀, 턱
     print("  자석 홈 × 울타리, 핀, 턱:", round(overlap_volume(mag_holes(), inner_bits), 3))
+    parts_1mm = box(BX0 + 4, BY0 - 0.5, BOARD_Z + BOARD_T - 1, BX0 + BOARD_W - 4, BY0 + BOARD_H - 4,
+                    BOARD_Z + BOARD_T + PARTS_H + 1)
+    print("  EN04 부품을 1mm 키운 상자 × 뒷판 (핀 빼고):",
+          round(overlap_volume(parts_1mm, plate - box(BX0, BY0, 0, BX0 + 6, BY0 + BOARD_H, FRAME_D)), 3))
+    stowed, disc = lg.transform(tt_place(DIR_STOW)), tt.transform(tt_place(DIR_STOW))
+    print("  접은 다리 × 뒷판:", round(overlap_volume(stowed, plate), 3), ", 돌림판 × 뒷판:", round(overlap_volume(disc, plate), 3))
+    rows = [(a, round(overlap_volume(lg.transform(tt_place(DIR_STOW, a)), disc), 3))
+            for a in (0, 15, 30, 40, round(stop - 1, 1), round(stop + 2, 1), round(stop + 5, 1))]
+    print("  편 각도별 다리 × 돌림판 (각도, mm³):", rows)
     parts_top = BOARD_Z + BOARD_T + PARTS_H
     print(f"  보드 부품 끝 → 뒷판 안쪽: {FRAME_D - parts_top:.2f} mm, 연결 부품 → 보드: {BOARD_Z - FRONT_T - PANEL_T - CONN_T:.2f} mm")
 
-    print("\n[세워 보기]")
+    print("\n[세워 보기] 다리를 편 채 돌림판을 돌려 세움")
     device = frame + plate
     for portrait in (False, True):
-        dev_rows = standing(portrait)
-        import numpy as np
-        on = np.array(stand_on(portrait), float)
-        dr = np.array(dev_rows, float)
-        st_rows = np.hstack([dr[:, :3] @ on[:, :3], (dr[:, :3] @ on[:, 3] + dr[:, 3])[:, None]])
-        dev_w = device.transform(dr)
-        st_w = st.transform(st_rows)
-        foot, m = margins(portrait, dev_rows, st_rows, st)
+        R = np.array(standing(portrait), float)
+        deg = DIR_PORT if portrait else DIR_LAND
+        place = tt_place(deg, stop)
+        lw = lg.transform(np.vstack([np.hstack([R[:, :3] @ place[:, :3], (R[:, :3] @ place[:, 3] + R[:, 3])[:, None]])]))
+        disc_w = tt.transform(np.hstack([R[:, :3] @ tt_place(deg)[:, :3], (R[:, :3] @ tt_place(deg)[:, 3] + R[:, 3])[:, None]]))
+        dev_w = device.transform(R)
+        foot = tip_center(stop, portrait)[:2]
         print(f"  {'세로' if portrait else '가로'}: 기기 가장 낮은 곳 {dev_w.bounding_box()[2]:.2f}, "
-              f"받침 가장 낮은 곳 {st_w.bounding_box()[2]:.2f}, 받침 × 기기 겹침 {overlap_volume(dev_w, st_w):.3f}, "
-              f"발 위치 {foot.round(1)}, 넘어지지 않는 여유 {m:.1f} mm")
+              f"다리 가장 낮은 곳 {lw.bounding_box()[2]:.2f}, 다리 × 기기 {overlap_volume(lw, dev_w):.3f}, "
+              f"다리 × 돌림판 {overlap_volume(lw, disc_w):.3f}, 돌림판 × 기기 {overlap_volume(disc_w, dev_w):.3f}, "
+              f"발이 아래 변 뒤로 {foot[1]:.1f} mm, 넘어지지 않는 여유 {margins(portrait, foot):.1f} mm")
 
 
 if __name__ == "__main__":
