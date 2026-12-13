@@ -140,6 +140,7 @@ TT_FLOOR = DEPTH - TT_T - 0.2                  # 돌림판 통 바닥 (Z). 뒷�
 TT_BOTTOM = TT_FLOOR - TT_SKIN - MAG_H         # 통 아래 끝 (Z) 5.21
 TT_CHAMFER = 0.5                               # 돌림판 자리 입구 모따기 (첫 층 퍼짐에 돌림판이 걸리지 않게)
 GROOVE_CHAMFER = 0.3                           # 다리 홈, 손톱 홈 입구 모따기 (같은 이유로 다리가 걸리지 않게)
+SUP_GAP, SUP_T = 0.2, 1.0                      # 떼어 내는 받침: 천장과 띄우는 틈 (층 0.1, 0.2 모두 경계), 벽 두께
 # 다리를 접는 방향 (설계 좌표 각도): 보관 +X, 가로로 세울 때 -Y, 세로로 세울 때 -X
 DIR_STOW, DIR_LAND, DIR_PORT = 0.0, -90.0, 180.0
 
@@ -308,6 +309,24 @@ def plate_cuts():
     return union(cuts)
 
 
+def bridge_supports():
+    """돌림판 자리와 다리 홈 천장 밑에 같이 뽑고 떼어 내는 받침 (출력할 때 뒷면이 바닥).
+    꼭대기가 천장보다 SUP_GAP 낮아 붙지 않고, 건너 뽑는 실이 처지다 여기에 얹혀 천장이 SUP_GAP보다 더 내려오지 않는다.
+    시험 조각을 층 0.1로 뽑았더니 지름 30.5 천장 가운데가 약 0.6 처져 돌림판이 뒷면 밖으로 나오고 끼었다.
+    판의 벽과는 2mm 넘게 떨어져 따로 뽑히고, 조립 계산에는 넣지 않고 s2, s6 STL에만 넣는다."""
+    sx, sy = SPOT
+    t = SUP_T / 2
+    z0 = TT_FLOOR + SUP_GAP                       # 출력 높이 7.4
+    parts = [cyl_z(sx, sy, z0, DEPTH, r + t) - cyl_z(sx, sy, z0 - 1, DEPTH + 1, r - t) for r in (3.0, 7.5, 12.0)]
+    parts += [box(sx - 12, sy - t, z0, sx + 12, sy + t, DEPTH), box(sx - t, sy - 12, z0, sx + t, sy + 12, DEPTH)]
+    # 다리 홈 (plate_cuts의 깊이 2.8과 같음): 길이 방향 살 3줄과 가로 살 5개, 출력 높이 2.6. 손톱 홈 앞에서 끝남
+    zg = DEPTH - (LEG_REC + LEG_T + 0.6) + SUP_GAP
+    x0, x1 = sx + TT_R + TT_CLR - 0.5, sx + LEG_L - 2.6
+    parts += [box(x0, sy + y - t, zg, x1, sy + y + t, DEPTH) for y in (-4.6, 0.0, 4.6)]
+    parts += [box(x, sy - 4.6 - t, zg, x + SUP_T, sy + 4.6 + t, DEPTH) for x in np.linspace(x0, x1 - SUP_T, 5)]
+    return union(parts)
+
+
 def back_plate():
     cuts = [mag_holes(), plate_cuts()]
     # USB-C 플러그 몸통 윗단(앞틀 끝보다 0.2mm 높음)이 지나가게 안쪽 면을 0.6mm 판다
@@ -465,19 +484,20 @@ def main():
     assert abs(stop - stop_angle(portrait=True)) < 0.01, "가로, 세로 편 각도가 다름 (돌림판 자리 확인)"
     frame, plate, cap = front_frame(), back_plate(), button_cap()
     lg, tt = leg(stop), turntable(stop)
+    sup = bridge_supports()
 
     def phys(m):            # 설계 좌표(거울상) → 실제 공간
         return m.mirror((1, 0, 0))
 
     parts = {
         "s1_front_frame": phys(frame),                                 # 앞면이 바닥
-        "s2_back_plate": phys(plate).rotate((0, 180, 0)),              # 바깥면이 바닥
+        "s2_back_plate": phys(plate + sup).rotate((0, 180, 0)),        # 바깥면이 바닥. 받침은 뽑은 뒤 떼어 냄
         "s3_leg": lg.rotate((180, 0, 0)),                              # 바깥면이 바닥
         "s4_button_cap_x3": union([cap.translate((i * 10.0, 0, 0)) for i in range(3)]),
         "s5_turntable": tt,                                            # 자석 넣는 면이 바닥
         "s0_test_bottom_left": phys(frame ^ box(-W / 2 - 1, Y_BOT - 1, -1, -10, Y_BOT + 14, FRAME_D + 1)),
         # 뒷판 돌림판 자리만 떼어 낸 시험 조각: 천장(지름 30.5 허공 다리) 처짐, 경첩, 멈춤, 딸깍을 먼저 본다
-        "s6_test_turntable": phys(plate ^ box(SPOT[0] - 20, SPOT[1] - 20, 0, SPOT[0] + 24, SPOT[1] + 20,
+        "s6_test_turntable": phys((plate + sup) ^ box(SPOT[0] - 20, SPOT[1] - 20, 0, SPOT[0] + 24, SPOT[1] + 20,
                                               DEPTH + 1)).rotate((0, 180, 0)),
     }
     for name, m in parts.items():
@@ -498,6 +518,8 @@ def main():
     print("  EN04 부품을 1mm 키운 상자 × 뒷판 (핀 빼고):",
           round(overlap_volume(parts_1mm, plate - box(BX0, BY0, 0, BX0 + 6, BY0 + BOARD_H, FRAME_D)), 3))
     stowed, disc = lg.transform(tt_place(DIR_STOW)), tt.transform(tt_place(DIR_STOW))
+    print("  떼어 내는 받침 × 뒷판:", round(overlap_volume(sup, plate), 3),
+          ", 받침과 판 사이 가장 좁은 틈:", round(sup.min_gap(plate, 3.0), 2))
     print("  접은 다리 × 뒷판:", round(overlap_volume(stowed, plate), 3), ", 돌림판 × 뒷판:", round(overlap_volume(disc, plate), 3))
     rows = [(a, round(overlap_volume(lg.transform(tt_place(DIR_STOW, a)), disc), 3))
             for a in (0, 15, 30, 40, round(stop - 1, 1), round(stop + 2, 1), round(stop + 5, 1))]
