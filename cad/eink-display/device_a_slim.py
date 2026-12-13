@@ -112,7 +112,7 @@ PIN_POST_R, PIN_R, PIN_LEN, PIN_PRESS = 2.2, 0.85, 2.0, 0.2
 # ───────────── 돌림판과 접는 다리 ─────────────
 # 돌림판 자기 좌표: 가운데가 원점, 뒷면이 z=0, z+가 바깥. x+가 다리를 접는 방향, y는 다리 폭 방향.
 SPOT_D = 66.0                                  # 두 아래 변에서 돌림판 가운데까지
-SPOT = (-W / 2 + SPOT_D, Y_BOT + SPOT_D)       # (-21.7, 4.8). 통이 보드 위 변과 2.7mm 떨어짐
+SPOT = (-W / 2 + SPOT_D, Y_BOT + SPOT_D)       # (-21.7, 4.8). 통이 보드 위 변과 2.6mm 떨어짐
 TILT = 20.0                                    # 뒤로 기우는 각도
 LEG_L, LEG_W, LEG_T = 80.0, 14.0, 2.0          # 경첩 축에서 다리 끝까지, 폭, 두께. 길수록 같은 20°에 더 많이 펴져
                                                # 다리 자석이 돌림판 자석에서 멀어진다 (편 다리를 닫는 쪽으로 당기는 힘이 작아짐)
@@ -128,7 +128,8 @@ STOP_RELIEF = 3.0                              # 축에서 이 거리 안쪽은 
 BAY_CLR = 0.3                                  # 다리 홈 옆 틈
 FINGER = 8.0                                   # 다리 끝 너머 손톱 홈 길이
 FINGER_D = 4.0                                 # 손톱 홈 깊이: 다리 홈(2.8)보다 1.2 깊고, 다리 끝 2mm 밑부터 시작해 손톱이 다리 끝 밑으로 들어감
-TT_R, TT_CLR, TT_WALL = 15.0, 0.25, 1.6        # 돌림판 반지름, 둘레 틈, 뒷판 쪽 통 벽
+TT_R, TT_CLR, TT_WALL = 15.0, 0.35, 1.6        # 돌림판 반지름, 둘레 틈, 뒷판 쪽 통 벽.
+                                               # 둘레 틈 0.25는 시험 출력에서 잘 돌다가 어느 각도에서 걸려 넓힘
 TT_TOP = 0.2                                   # 돌림판 윗면이 뒷면보다 들어간 깊이 (출력 높이 7.2, 층 경계)
 TT_MAG_R = 8.6                                 # 돌림판 자석 자리 (가운데에서). 뒷판 쪽 3개도 같은 반지름. 돌림판 테두리까지 벽 1.2
 TT_SKIN = 0.8                                  # 돌림판 자석, 통 바닥 자석 앞 막. 허공에 실을 걸쳐 뽑는 막이라 0.5보다 두껍게
@@ -265,7 +266,7 @@ def plate_solid():
              - box(xl - 3, yt2 - WIRE_GAP, z_fence - 1, xl + WIRE_GAP, yt2 + 3, FRAME_D + 1))
     plate = plate + fence
 
-    # 돌림판 통: 뒷판 안쪽으로 나온 원통 (보드 위 변과 2.7mm, 부품 상자와 7.7mm 떨어짐)
+    # 돌림판 통: 뒷판 안쪽으로 나온 원통 (보드 위 변과 2.6mm, 부품 상자와 7.6mm 떨어짐)
     sx, sy = SPOT
     ro = TT_R + TT_CLR + TT_WALL
     plate = plate + cyl_z(sx, sy, TT_BOTTOM, FRAME_D + EPS, ro)
@@ -312,7 +313,7 @@ def plate_cuts():
 def bridge_supports():
     """돌림판 자리와 다리 홈 천장 밑에 같이 뽑고 떼어 내는 받침 (출력할 때 뒷면이 바닥).
     꼭대기가 천장보다 SUP_GAP 낮아 붙지 않고, 건너 뽑는 실이 처지다 여기에 얹혀 천장이 SUP_GAP보다 더 내려오지 않는다.
-    시험 조각을 층 0.1로 뽑았더니 지름 30.5 천장 가운데가 약 0.6 처져 돌림판이 뒷면 밖으로 나오고 끼었다.
+    시험 조각을 층 0.1로 뽑았더니 지름 30.5(당시) 천장 가운데가 약 0.6 처져 돌림판이 뒷면 밖으로 나오고 끼었다.
     판의 벽과는 2mm 넘게 떨어져 따로 뽑히고, 조립 계산에는 넣지 않고 s2, s6 STL에만 넣는다."""
     sx, sy = SPOT
     t = SUP_T / 2
@@ -430,6 +431,17 @@ def turntable(stop):
     return disc - slot - pin - mag
 
 
+def mag_support():
+    """돌림판 자석 홈(지름 10.4, 깊이 2.8) 천장 밑에 같이 뽑고 떼어 내는 받침 (돌림판 자기 좌표).
+    층 0.1로 뽑은 돌림판에서 이 천장이 처져 자석이 바닥 밖으로 나왔다. 꼭대기는 천장보다 SUP_GAP 낮고(출력 높이 2.6),
+    홈 벽과 1.5 떨어진다. 조립 계산에는 넣지 않고 s5 STL에만 넣는다."""
+    t, z0 = SUP_T / 2, -TT_T
+    z1 = z0 + MAG_H + TT_MAG_DEEP - SUP_GAP
+    ring = cyl_z(TT_MAG_R, 0, z0, z1, 2.5 + t) - cyl_z(TT_MAG_R, 0, z0 - 1, z1 + 1, 2.5 - t)
+    return union([ring, box(TT_MAG_R - 3.7, -t, z0, TT_MAG_R + 3.7, t, z1),
+                  box(TT_MAG_R - t, -3.7, z0, TT_MAG_R + t, 3.7, z1)])
+
+
 def standing(portrait):
     """설계 좌표 → 탁자 위 세계 좌표 (기기가 TILT만큼 뒤로 기대 섬). 아래 변의 뒷면 쪽 모따기 끝이 원점."""
     s, c = math.sin(math.radians(TILT)), math.cos(math.radians(TILT))
@@ -494,9 +506,9 @@ def main():
         "s2_back_plate": phys(plate + sup).rotate((0, 180, 0)),        # 바깥면이 바닥. 받침은 뽑은 뒤 떼어 냄
         "s3_leg": lg.rotate((180, 0, 0)),                              # 바깥면이 바닥
         "s4_button_cap_x3": union([cap.translate((i * 10.0, 0, 0)) for i in range(3)]),
-        "s5_turntable": tt,                                            # 자석 넣는 면이 바닥
+        "s5_turntable": tt + mag_support(),                            # 자석 넣는 면이 바닥. 자석 홈 받침은 떼어 냄
         "s0_test_bottom_left": phys(frame ^ box(-W / 2 - 1, Y_BOT - 1, -1, -10, Y_BOT + 14, FRAME_D + 1)),
-        # 뒷판 돌림판 자리만 떼어 낸 시험 조각: 천장(지름 30.5 허공 다리) 처짐, 경첩, 멈춤, 딸깍을 먼저 본다
+        # 뒷판 돌림판 자리만 떼어 낸 시험 조각: 천장(지름 30.7 허공 다리) 처짐, 경첩, 멈춤, 딸깍을 먼저 본다
         "s6_test_turntable": phys((plate + sup) ^ box(SPOT[0] - 20, SPOT[1] - 20, 0, SPOT[0] + 24, SPOT[1] + 20,
                                               DEPTH + 1)).rotate((0, 180, 0)),
     }
@@ -520,6 +532,8 @@ def main():
     stowed, disc = lg.transform(tt_place(DIR_STOW)), tt.transform(tt_place(DIR_STOW))
     print("  떼어 내는 받침 × 뒷판:", round(overlap_volume(sup, plate), 3),
           ", 받침과 판 사이 가장 좁은 틈:", round(sup.min_gap(plate, 3.0), 2))
+    ms = mag_support()
+    print("  자석 홈 받침 × 돌림판:", round(overlap_volume(ms, tt), 3), ", 가장 좁은 틈:", round(ms.min_gap(tt, 3.0), 2))
     print("  접은 다리 × 뒷판:", round(overlap_volume(stowed, plate), 3), ", 돌림판 × 뒷판:", round(overlap_volume(disc, plate), 3))
     rows = [(a, round(overlap_volume(lg.transform(tt_place(DIR_STOW, a)), disc), 3))
             for a in (0, 15, 30, 40, round(stop - 1, 1), round(stop + 2, 1), round(stop + 5, 1))]
